@@ -1,0 +1,4 @@
+started: 2026-11-14T23:50:37+01:00
+head: 5af53e4
+command: bash -c cd l-core && timeout -k 10 3000 python3 test/hchacha_diff.py /tmp/claude-1000/-home-paolo-certified-composition-l-core/5c6dace1-3de6-5377-afed-d7b20dbdf59b/scratchpad/hd3
+log: tools/receipts/cpp01-hchacha-diff.log

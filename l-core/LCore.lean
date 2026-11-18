@@ -33,3 +33,8 @@ import LCore.Slice2.Add
 import LCore.Slice2.AddBytes
 import LCore.Slice2.Caps
 import LCore.Slice2.Shl
+import LCore.Slice2.CPre
+import LCore.Slice2.C32
+import LCore.Slice2.CSrcH
+import LCore.Slice2.C32Wit
+import LCore.Slice2.HChaCha
