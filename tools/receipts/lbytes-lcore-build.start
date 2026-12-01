@@ -1,0 +1,4 @@
+started: 2026-12-01T16:48:21+00:00
+head: 870c4e4
+command: bash -c cd l-core && lake build
+log: tools/receipts/lbytes-lcore-build.log
