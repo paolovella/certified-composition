@@ -75,6 +75,15 @@ not in reach of `decide`; its refusal would be by the checker, with the bytes' l
   its acceptance is the user's: no code until the user accepts or changes the proposal. The toolchain was installed in the session (Lean 4.35.0,
   linked by hand, since elan's own download is refused by the session's network proxy) and `l-core` was built to check it (receipt
   `lbytes-lcore-build`).
+- 2026-12-06, **research for the two decisions** ([`L-BYTES-RESEARCH`](../research/2026-12/L-BYTES-RESEARCH.md)), on the user's request.
+  - **Step 1's risk, read from the code:** the kernel cannot transfer "no budget": `PassCert.cost_sim` bounds the target's cost from above only.
+    The lower bound is reachable from the slice's own pass lemmas (`slotPass` lockstep, `behind_top` with `t.fuel m = m`, and `rvLang_lawful`'s
+    divergence law with `d = 0`), so no kernel change. A plan, not yet checked by Lean.
+  - **Literature:** verified compilers carry resource bounds down as upper bounds (CerCo, verified stack bounds, verified WCET); CerCo alone claims
+    exact cost. The constant-time line states the property on the target's semantics, whatever checked the source, which supports counting rows 1,
+    2 and 13 on `sliceLang` in a column of their own.
+  - **Recommendation:** keep row 10's acceptance, with acceptance 2 reworded as "from the slice's pass lemmas", not "by transfer". The decisions stay
+    the user's.
 - 2026-11-06: VS-2 is done, so this item is no longer blocked: the route is the user's to choose. [`VS-2-ACCOUNT`](../research/2026-11/VS-2-ACCOUNT.md) §6 recommends growing `sliceLang`, since loops, an array and negative immediates each reached bytes in one step, and `UCmd`'s unbounded integers still cannot.
 - 2026-11-06, **correction of record** to the entry above. It said `UCmd`'s unbounded integers ~~still cannot~~ reach bytes. That is false: CakeML compiles unbounded integers to RISC-V through a verified bignum runtime ([`VS-2-RESEARCH`](../research/2026-11/VS-2-RESEARCH.md) §1). The reason that holds is narrower: for secret data a bignum's size shows in its time and addresses, which `rel` observes. So lowering `UCmd` needs a constant-time bignum runtime or bounded integers. The recommendation to grow `sliceLang` stands, for that reason.
 - 2026-11-06, **the route is chosen, by the user: grow `sliceLang`** into L's core, one construct at a time, each through to the bytes. The first is a counted `for` loop with a budget (`BOUND-01`, also the user's decision). `UCmd`'s rows are re-proved on the grown language, one at a time.
