@@ -5486,6 +5486,29 @@ LCore.Slice2.HChaCha.stores	LCore.Slice2.HChaCha
 LCore.Slice2.HChaCha.swapped_refused	LCore.Slice2.HChaCha	propext
 LCore.Slice2.HChaCha.vec1	LCore.Slice2.HChaCha	propext
 LCore.Slice2.HChaCha.vector1	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaChaBytes.counter_fresh	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchachaC_ct_bytes	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchachaImage	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.hchachaNats	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.hchacha_bound	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_bound_bytes	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_budget_const	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_compiles	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_counted	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_counters	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_ct_bytes	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_is_literal	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_pipeline	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_xf	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.keyed	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.lastLk	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leaky	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leakyImage	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leaky_bytes_leak	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leaky_not_ct	LCore.Slice2.HChaChaBytes	Quot.sound,propext
+LCore.Slice2.HChaChaBytes.leaky_refused	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.loads_split	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.peek	LCore.Slice2.HChaChaBytes	propext
 LCore.Slice2.Image.go	LCore.Slice2.Image	propext
 LCore.Slice2.Image.mCode	LCore.Slice2.Image	propext
 LCore.Slice2.Image.mCode_pc_addr	LCore.Slice2.Image	propext

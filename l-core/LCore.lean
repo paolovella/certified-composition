@@ -38,3 +38,4 @@ import LCore.Slice2.C32
 import LCore.Slice2.CSrcH
 import LCore.Slice2.C32Wit
 import LCore.Slice2.HChaCha
+import LCore.Slice2.HChaChaBytes
