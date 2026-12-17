@@ -6,6 +6,11 @@ landed.
 
 ## Repository verification
 
+- **libsodium's HChaCha20 on its literal RV64 bytes** (2026-12-17, RC-03; `l-core/LCore/Slice2/HChaChaBytes.lean`). `crypto_core_hchacha20`, read from its pinned
+  text with `c == NULL`, is constant-time with its output on its 6636-byte image (`hchachaC_ct_bytes`) and runs at most 11595 instructions
+  (`hchacha_bound_bytes`), by transfer alone. `leaky_not_ct`: a variant with the same output and one key-dependent address does not have the certificate. See
+  `research/2026-12/RC-03-ACCOUNT.md`.
+
 - **A budget over loops on literal RV64 bytes** (2026-11-06, BOUND-01; `l-core/LCore/Slice2/{For,Budget,BoundBytes}.lean`). Counted loops `forN`
   and `forMax`; the checker's budget, by a potential over frames (`run_pot`, `slice_boundR`); and through VS-2's passes by `boundR_transfer`:
   `countUp_bytes_budget`, at most `32n + 21` instructions on every input and environment, where QEMU measures `19n + 9`, and

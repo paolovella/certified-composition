@@ -1,8 +1,8 @@
 # Certified composition
 
 This repo is becoming **L**: a secure language whose compiler carries every certificate down to RISC-V bytes, on top of a small frozen
-kernel that no party can weaken. The plan of record is [`PLAN-2026-10.md`](PLAN-2026-10.md), and [`STATE.md`](STATE.md) says where each
-item stands. "Bulletproof" is always relative to a stated model, a spec and a trusted base, and each claim below names its versions.
+kernel that no party can weaken. The plan of record is [`PLAN-2026-11.md`](PLAN-2026-11.md): what L 1.0 is, in dated milestones. Its design
+is [`PLAN-2026-10.md`](PLAN-2026-10.md). [`STATE.md`](STATE.md) says where each item stands and which milestone is next. "Bulletproof" is always relative to a stated model, a spec and a trusted base, and each claim below names its versions.
 
 Four Lean 4 packages, each `no sorry` and axiom-audited:
 
@@ -29,6 +29,18 @@ certificate inside a pass. QEMU runs the bytes and agrees with the model.
   three frozen statements; counted loops `forN` and `forMax`; and the checker's budget for them, proved by a potential. **A budget over
   loops now reaches the bytes:** `countUp_bytes_budget` (`l-core/LCore/Slice2/BoundBytes.lean`), on every input and environment, at most
   `32n + 21` instructions, where QEMU measures `19n + 9`. The capped loop has a constant budget of 97 instructions, and runs at most 83.
+- **Real C, on its bytes** (RC-01, RC-02, RC-03). Three functions of libsodium 1.0.20, read from their pinned source text by front ends that run in
+  Lean's kernel, each certified constant-time with a constant budget on its literal RV64 image, by transfer alone:
+
+  | function | image | budget | account |
+  |---|---|---|---|
+  | `crypto_verify_16` | 180 bytes | 905 instructions | [`RC-01-ACCOUNT`](research/2026-11/RC-01-ACCOUNT.md) |
+  | `sodium_add`, at 32 bytes | 204 bytes | 1825 instructions | [`RC-02-ACCOUNT`](research/2026-11/RC-02-ACCOUNT.md) |
+  | `crypto_core_hchacha20`, with `c == NULL` | 6636 bytes | 11595 instructions | [`RC-03-ACCOUNT`](research/2026-12/RC-03-ACCOUNT.md) |
+
+  Under QEMU each image agrees with the model and with clang's build of the C on every input tried, and the third gives libsodium's ten HChaCha20 vectors.
+  "Constant-time" here covers PCs, addresses, instruction count and termination on the machine model. It does not cover cycles, caches or speculation, and it
+  is **not** a claim about the libsodium binaries people ship, which another compiler makes.
 
 **What it is not, yet.** The slices are not L: `UCmd`, which the checkers and the vulnerability map are about, does not compile, so no
 row of the map reaches bytes. The user chose to grow the slice language into L's core, one construct at a time, each through to the bytes
