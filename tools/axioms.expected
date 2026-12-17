@@ -5502,6 +5502,7 @@ LCore.Slice2.HChaChaBytes.hchacha_pipeline	LCore.Slice2.HChaChaBytes	Classical.c
 LCore.Slice2.HChaChaBytes.hchacha_xf	LCore.Slice2.HChaChaBytes	propext
 LCore.Slice2.HChaChaBytes.keyed	LCore.Slice2.HChaChaBytes	
 LCore.Slice2.HChaChaBytes.lastLk	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.last_of_view	LCore.Slice2.HChaChaBytes	
 LCore.Slice2.HChaChaBytes.leaky	LCore.Slice2.HChaChaBytes	propext
 LCore.Slice2.HChaChaBytes.leakyImage	LCore.Slice2.HChaChaBytes	propext
 LCore.Slice2.HChaChaBytes.leaky_bytes_leak	LCore.Slice2.HChaChaBytes	propext

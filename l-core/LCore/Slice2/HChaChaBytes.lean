@@ -329,7 +329,14 @@ def leakyImage : List Byte := code (genP (compile leaky))
 def keyed (b : Nat) : Nat → W64 := fun k => if k = 6 then W64.ofNat b else W64.ofNat 0
 
 /-- The last thing a run of `leakyImage` leaks by fuel `n`. -/
-def lastLk (n b : Nat) : Option Lk := (Slice.Rv.run leakyImage env0 n (init leakyImage (encBytes (keyed b)) env0)).lk.getLast?
+def lastLk (n b : Nat) : Option Lk := ((rvLang secIK).run n leakyImage (encBytes (keyed b), env0)).lk.getLast?
+
+/-- Equal views have equal leakage. Stated for any two behaviours, so that using it on two runs never makes a kernel compare the runs by evaluating
+    them: inlined in `leaky_not_ct`, that comparison took lean4lean past 21 GB (`backlog/RC-03.md`). -/
+theorem last_of_view {f : Observer} {r r' : Beh} (h : r.view f = r'.view f) : r.lk.getLast? = r'.lk.getLast? := by
+  have hl : (r.view f).lk = (r'.view f).lk := by rw [h]
+  have hl' : r.lk = r'.lk := hl
+  rw [hl']
 
 /-- **The image reads the key at an address the key chooses**: the 70th instruction loads from 131120 with one key and from 131128 with the
     other. The runs are cut there, so the kernel evaluates 140 steps. -/
@@ -352,7 +359,7 @@ theorem leaky_not_ct : ¬ Cert.relView (rvLang secIK) (rvLang secIK).lowIn CT.no
       exact absurd hp (by decide)
     simp only [encBytes, hz _ _ this]
   have hv := h 70 _ _ (hadm 0) (hadm 8) hlow
-  have hl : lastLk 70 0 = lastLk 70 8 := congrArg (fun r : Beh => r.lk.getLast?) hv
+  have hl : lastLk 70 0 = lastLk 70 8 := last_of_view hv
   rw [leaky_bytes_leak.1, leaky_bytes_leak.2] at hl
   exact absurd hl (by decide)
 
