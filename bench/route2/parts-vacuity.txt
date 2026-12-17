@@ -1,0 +1,25 @@
+whole.ndjson	432 MB	74179 declarations
+LCore.Slice2.HChaChaBytes.ndjson	374 MB	65222 declarations
+LCore.Witnesses.ndjson	331 MB	59935 declarations
+in the whole and in no part: 8801
+  ConfTyping.A3_coarsen
+  ConfTyping.A3_factors_kernel
+  ConfTyping.ACh
+  ConfTyping.ACh._sizeOf_1
+  ConfTyping.ACh._sizeOf_inst
+  ConfTyping.ACh.c
+  ConfTyping.ACh.c.elim
+  ConfTyping.ACh.c.inj
+  ConfTyping.ACh.c.injEq
+  ConfTyping.ACh.c.noConfusion
+  ConfTyping.ACh.c.sizeOf_spec
+  ConfTyping.ACh.casesOn
+  ConfTyping.ACh.ctorElim
+  ConfTyping.ACh.ctorElimType
+  ConfTyping.ACh.ctorIdx
+  ConfTyping.ACh.noConfusion
+  ConfTyping.ACh.noConfusionType
+  ConfTyping.ACh.rec
+  ConfTyping.ACh.recOn
+  ConfTyping.ACh.sep
+in a part and not in the whole: 0

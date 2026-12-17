@@ -1,0 +1,17 @@
+# host: 4 cpus; export: whole.ndjson 432 MB
+mode	kernel	exit	seconds	peak_mb
+alone	axioms	0	1.7	87
+alone	lean	0	227.0	1916
+alone	paranoid	0	280.0	2223
+alone	lean4lean	0	298.5	1831
+alone	nanoda	0	236.6	3365
+alone	con-leche	0	83.9	2964
+alone	con-ron	0	43.3	2716
+together	axioms	0	2.7	87
+together	con-ron	0	140.1	2544
+together	con-leche	0	240.8	2977
+together	lean	0	414.5	1916
+together	nanoda	0	423.0	3364
+together	paranoid	0	475.2	2223
+together	lean4lean	0	490.9	1831
+together	ALL	0	490.9	0

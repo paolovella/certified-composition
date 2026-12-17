@@ -1,0 +1,4 @@
+started: 2026-12-17T15:15:22+00:00
+head: 9898249
+command: lake build
+log: tools/receipts/route2-build.log

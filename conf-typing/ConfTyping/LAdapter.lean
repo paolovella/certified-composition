@@ -14,7 +14,7 @@
 -/
 import ConfTyping.AddrLeak
 import ConfTyping.CountedLoop
-import LCore
+import LCore.Kernel.Pass
 
 namespace ConfTyping
 

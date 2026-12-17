@@ -1,0 +1,4 @@
+started: 2026-12-17T15:24:07+00:00
+head: 9898249
+command: python3 bench/route2/measure.py /tmp/claude-0/s/097751877368/scratchpad/exp/whole.ndjson bench/route2/whole.tsv both
+log: tools/receipts/route2-measure-whole.log

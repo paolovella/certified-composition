@@ -1,0 +1,3 @@
+# host: 4 cpus; export: LCore.Witnesses.ndjson 331 MB
+mode	kernel	exit	seconds	peak_mb
+alone	lean4lean	0	95.4	522

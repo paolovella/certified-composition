@@ -1,0 +1,4 @@
+started: 2026-12-17T16:04:16+00:00
+head: 9898249
+command: bash -c python3 bench/route2/measure.py /tmp/claude-0/s/097751877368/scratchpad/exp/whole.ndjson bench/route2/whole-scheduled.tsv scheduled && python3 bench/route2/measure.py /tmp/claude-0/s/097751877368/scratchpad/exp/LCore.Slice2.HChaChaBytes.ndjson bench/route2/hchacha-l4l.tsv lean4lean && python3 bench/route2/measure.py /tmp/claude-0/s/097751877368/scratchpad/exp/LCore.Witnesses.ndjson bench/route2/witnesses-l4l.tsv lean4lean
+log: tools/receipts/route2-measure-parts.log

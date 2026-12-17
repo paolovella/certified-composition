@@ -1,0 +1,4 @@
+started: 2026-12-17T15:52:17+00:00
+head: 9898249
+command: bash -c cd conf-typing && lake build 2>&1 | tail -3
+log: tools/receipts/route2-narrow-build.log

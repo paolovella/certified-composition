@@ -1,0 +1,11 @@
+whole.ndjson	432 MB	74179 declarations
+base.ndjson	431 MB	73826 declarations
+LCore.Slice2.AddBytes.ndjson	371 MB	64314 declarations
+LCore.Slice2.C32Wit.ndjson	373 MB	65146 declarations
+LCore.Slice2.CTBytes.ndjson	371 MB	64237 declarations
+LCore.Slice2.Caps.ndjson	369 MB	63541 declarations
+LCore.Slice2.HChaChaBytes.ndjson	374 MB	65222 declarations
+LCore.Slice2.Shl.ndjson	371 MB	64250 declarations
+LCore.Witnesses.ndjson	331 MB	59935 declarations
+in the whole and in no part: 0
+in a part and not in the whole: 0
