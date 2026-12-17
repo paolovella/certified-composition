@@ -1,0 +1,4 @@
+started: 2026-12-17T00:37:45+01:00
+head: 3eef214
+command: bash -c cd l-core && python3 test/hchacha_image_diff.py /tmp/claude-1000/s/906260281101/scratchpad/hid
+log: tools/receipts/rc03-imagediff.log

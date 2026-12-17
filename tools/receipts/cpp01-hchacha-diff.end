@@ -1,0 +1,4 @@
+ended: 2026-11-14T23:55:43+01:00
+exit: killed
+seconds: unknown
+note: written by hand. The WSL VM stopped at 23:55:43 (last journal line of that boot); the log was empty. Incident I-0005. Re-run as cpp01-hchacha-diff2.

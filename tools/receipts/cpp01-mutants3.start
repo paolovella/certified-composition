@@ -1,0 +1,4 @@
+started: 2026-11-18T12:41:37+01:00
+head: 5af53e4
+command: bash -c cd l-core && timeout -k 10 7000 python3 ../research/2026-11/cfront32_mut.py /tmp/claude-1000/-home-paolo-certified-composition/273d22ab-7e8a-5264-bcca-d03499f9946e/scratchpad/mut 4
+log: tools/receipts/cpp01-mutants3.log
