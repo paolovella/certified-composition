@@ -4,10 +4,10 @@
 # log (§9) says why in a line "<id> moved from <earlier date>". A cut needs a line "<id> cut".
 # This file is Ring 0: it changes with the user's key.
 id	date	status	was	acceptance
-M0	2026-11-13	open	-	Landed: PRs #23, #24, #25 and spike/usable merged; PLAN-2026-11 is the plan of record; every item filed; stale work closed or recorded
-M1	2026-11-27	open	-	HChaCha20 (CPP-01, RC-03): constant-time with a budget on its image, as RC-03 states
-D1	2026-12-01	open	-	ROUTE2-01 decided by the user
-M2	2026-12-18	open	-	Engine on (PH2): AUTONOMY is cells-only; each planted failure triggers what it should
+M0	2027-01-08	open	2026-11-13	Landed: PRs #23, #24, #25 and spike/usable merged; PLAN-2026-11 is the plan of record; every item filed; stale work closed or recorded
+M1	2027-01-22	open	2026-11-27	HChaCha20 (CPP-01, RC-03): constant-time with a budget on its image, as RC-03 states
+D1	2027-01-08	open	2026-12-01	ROUTE2-01 decided by the user
+M2	2027-02-05	open	2026-12-18	Engine on (PH2): AUTONOMY is cells-only; each planted failure triggers what it should
 M3	2027-01-08	open	-	Event rows on bytes (L-IO, MED-01, ISO-01, REL-01): rows 7 and 4 on a literal image, with witnesses
 D2	2027-01-12	open	-	S-SPEC and S-HEAP report a measured verdict each; the user decides
 M4	2027-02-12	open	-	Sink rows on bytes (STR-01, INJ-01, PATH-01): rows 3 and 14 on a literal image, with teeth
