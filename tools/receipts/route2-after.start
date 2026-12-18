@@ -1,0 +1,4 @@
+started: 2026-12-18T10:00:32+00:00
+head: 92acd71
+command: bash bench/route2/after.sh /tmp/claude-0/s/097751877368/scratchpad/c/cache
+log: tools/receipts/route2-after.log

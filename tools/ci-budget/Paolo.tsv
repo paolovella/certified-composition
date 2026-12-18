@@ -18,6 +18,7 @@ budget	step
 15	no sorry in our sources
 71	ring0.lock catches what the comparator cannot (witness)
 16	ring0.lock is current
+60	route 2's cache and scheduling accept and refuse (witness)
 217	rule mutants: every one killed, table current
 19	rule mutants: the runner finds a survivor (witness)
 15	time budgets accept and refuse (witness)

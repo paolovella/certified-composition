@@ -182,6 +182,10 @@ step "export accepted by all six kernels (route 2)" \
 # that accept everything.
 step "both kernel gates refuse a planted axiom (witness)" \
      bash -c 'bash tools/gate/witness.sh | grep -c "refuses$" | grep -qx 2'
+# Route 2's scheduling and cache (ROUTE2-01): a hit runs nothing, and a changed export, a changed
+# checker, a refusal or a partial entry all miss; the job limit holds; stand-ins cannot pass the step above.
+step "route 2's cache and scheduling accept and refuse (witness)" \
+     bash -c 'bash tools/gate/export-cache-witness.sh | tail -1 | grep -qx "export-cache witnesses: 14 passed, 0 failed"'
 # The base-branch gate's own rules (Ring 0 classifier, manifest additions only), each with an
 # accepted and a refused PR. The two cases that run ci.sh are --full, outside ci.sh: inside it
 # they would recurse.

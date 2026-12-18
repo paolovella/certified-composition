@@ -32,6 +32,29 @@ the user's key; the measurements and the narrowed import are not Ring 0.
    hit is taken, a changed byte misses, a refused part is not cached, a declaration outside every part fails.
 5. **Measure after**, on a cold cache and on a warm one with one program changed, and report against the budget of 319 s.
 
+## Plan for (d) and (e) (2026-12-18, the user's word: "build the kernel scheduling and whole-export cache on this branch")
+
+Both in `tools/gate/export-check.sh`, so Ring 0: built on this branch, merged only with the user's key. Steps 4 and 5 above, for (b), are not built.
+
+1. **(d), scheduling.** At most `EXPORT_CHECK_JOBS` kernels at once (default: the CPU count), started longest first in this order: lean4lean,
+   paranoid, nanoda, lean, con-leche, con-ron, the axiom scan. The next starts as one finishes (`wait -n`). Each verdict is still its own exit
+   code, printed in the fixed order once all have finished. No kernel is dropped and none sees less of the export.
+2. **(e), the cache.** After all seven checks accept an export that the run was not restricted for (`EXPORT_CHECK_ONLY` unset), an entry is
+   written, named by a key: the sha256 of the export's bytes, of each of the six checker binaries, of `export-axioms.py`, of `export-check.sh`
+   itself, and of the settings (the allowed axioms, nanoda's options). A later run whose key has an entry, and whose entry names all seven
+   checks as accepting, prints them as accepting from the cache and runs none.
+   - **A refusal is never written.** An entry that does not name all seven is a miss. `EXPORT_CHECK_NOCACHE=1` checks in full and writes nothing.
+   - **Where:** `$EXPORT_CHECK_CACHE`, default `~/.cache/certified-composition/export-check`, outside the tree, so a commit cannot carry an entry.
+   - **What it adds to the trusted base, stated in the script:** whoever can write that directory can forge an acceptance for an export with
+     that key. The runner's filesystem was already trusted (it holds the toolchain). `ENG-04`'s scheduled adversary is to run with `NOCACHE`.
+3. **Witnesses** (`tools/gate/export-cache-witness.sh`, a ci step), on a small real export and stand-in kernels from `EXPORT_CHECK_BIN`, so it runs
+   in seconds. Accepted: a first run misses and runs all seven; the same export hits and runs none; `NOCACHE` runs all. Refused: one byte of the
+   export changed misses; one checker changed misses; a refusing kernel fails the step and writes nothing, and the next run checks again; an
+   entry with one check missing is a miss. Scheduling: with `EXPORT_CHECK_JOBS=2` no more than two run at once, and a kernel that refuses still
+   fails the step.
+4. **Measure after**, on the real export: cold (the scheduled run) and warm (a hit), and after a comment-only edit to a Lean file (the export's
+   bytes should not change, so it should hit).
+
 ## Log
 
 - 2026-12-17, **the user chose (b), the cache.** Nothing is built yet. Measured first: lean4lean alone, one part at a time, whole-module exports.
@@ -82,3 +105,33 @@ the user's key; the measurements and the narrowed import are not Ring 0.
   The host has no time budgets, so no step's time was checked. Two earlier runs were stopped by hand and left their `.end` receipts: `route2-ci`
   (it was compiling mathlib from source; `lake exe cache get` fixed that) and `route2-ci2` (`bwrap` was missing, so route 1 and the comparator
   reported ABSENT; `bubblewrap` was installed and the run restarted).
+- 2026-12-18, **the user chose (d) and (e)**: "build the kernel scheduling and whole-export cache on this branch". The plan is above, written before the code.
+- 2026-12-18, **(d) and (e) built** in `tools/gate/export-check.sh`, with `tools/gate/export-cache-witness.sh` and a new ci step. Ring 0: on this branch, for the user's key.
+  - **First, the export is deterministic:** two exports of one build have the same sha256, so a key can hit at all.
+  - **Scheduling:** at most `EXPORT_CHECK_JOBS` checks at once (default the CPU count), longest first, the next as one finishes. A value that is
+    not a positive integer is refused.
+  - **The cache:** the key is the sha256 of a nine-line manifest: the export, the six checker binaries, `export-axioms.py` and `export-check.sh`,
+    which holds the settings. An entry is that manifest and one `accepts` line per check, written whole and then moved. It is read only if both
+    parts match exactly. Not written on a refusal, under `EXPORT_CHECK_ONLY`, or under `EXPORT_CHECK_NOCACHE=1`.
+  - **Its trusted base, stated in the script:** whoever can write `$EXPORT_CHECK_CACHE` (default `~/.cache/certified-composition/export-check`,
+    outside the tree) can forge an acceptance for one key. `ENG-04`'s scheduled adversary should run with `NOCACHE`.
+  - **Stand-ins:** `EXPORT_CHECK_BIN` replaces the checkers, for the witness only. With it set, the last line reads "all stand-in kernels accept",
+    so the route 2 step, which requires "all kernels accept", cannot pass on stand-ins.
+  - **Witnesses: 14, all passing**, in 45 s on this host, on a small real export and stand-in kernels.
+    - Accepted: a first run runs all six and writes an entry; the same export hits and runs none; `NOCACHE` runs all and writes nothing.
+    - Refused: a restricted run neither hits nor writes; a line added to the export misses; a changed checker binary misses; a refusing kernel
+      fails the step and writes nothing, and the next run checks again; an entry missing one `accepts` line misses; stand-ins never print the
+      ci step's line.
+    - Scheduling: with 2 jobs, two run at once and never three; with 7, more than two (so the overlap meter can see overlap); scheduled, the
+      last kernel's refusal still fails the step; 0 jobs is refused.
+  - **The witness has teeth:** four planted bugs in `export-check.sh`, each run against it, each caught. A hit that ignores the `accepts` lines
+    (1 case fails), a refusal that is cached (3 fail), the job limit ignored (1 fails), the key without the binaries (1 fails).
+  - **On the real export** (`bench/route2/after.sh`, receipt `route2-after`, a scratch cache):
+    - cold, build and export included: 392 s, an entry written;
+    - warm, the same tree: **25 s**, a hit, nearly all of it the export;
+    - after a comment added to `AddBytes.lean` and `l-core` rebuilt: **25 s**, a hit. The export's bytes did not change.
+  - **The budget for the new step, 60 s, is this host's 45 s by `ci-budget.sh`'s rule**, filed under the WSL box's name because a step with no
+    budget fails there. It is to be rewritten from a timed run on that box. The route 2 step keeps 319 s. A cold run on the WSL box is not measured.
+- 2026-12-18, **CI on this branch: exit 0** (receipt `route2-ci4`, 1363 s). 28 steps pass; Verus is absent here and reported. Route 2 ran cold, scheduled, in
+  376 s with build and export (412 s yesterday, side by side), and wrote this host's first real entry. The new witness took 42 s. No time budgets on this host.
+  **Status:** built and green here; it stays in progress until the user's key merges the Ring 0 files and a run on the WSL box times both steps.

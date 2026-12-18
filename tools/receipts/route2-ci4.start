@@ -1,0 +1,4 @@
+started: 2026-12-18T10:08:44+00:00
+head: 92acd71
+command: bash tools/ci.sh
+log: tools/receipts/route2-ci4.log
