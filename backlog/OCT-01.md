@@ -41,3 +41,6 @@ The second front end (`CPre.lexNum`, `CPP-01`) refuses it, with the witness `lex
   - **The kill criterion did not fire.** All 29 texts of `CSrc.lean` decoded again: 155 literals, none with a leading zero, and the scan finds a planted one. So no
     text that was refused before is now refused for this reason instead.
   - Left: full CI.
+- 2026-12-19, **full CI on `7b3a555`: red on time only** (receipt `oct01-ci`, 2292 s). Every step ran and every verdict is right: route 1, all six kernels of route 2,
+  the mutants and the manifest accept. Nine steps went over budget, route 2 682 s of 319 among them, with a game running on the host from start to end. No
+  budget is changed. **Left: a green CI run on an idle host.** The item stays in-progress until then.
