@@ -87,8 +87,11 @@ def check(name, d):
     log = f"{d}/{name}.log"
     if os.path.exists(log):
         os.remove(log)
-    r = subprocess.run(["qemu-riscv64", "-one-insn-per-tb", "-d", "cpu,nochain", "-D", log, f"{d}/{name}"],
-                       capture_output=True)
+    # L-IO: descriptors 3, 4 and 5 open on files of their own, and stderr captured, so each descriptor's bytes can be compared.
+    fds = {fd: f"{d}/{name}.qfd{fd}" for fd in (3, 4, 5)}
+    r = subprocess.run(["bash", "-c", 'exec "$@" 3>"$Q3" 4>"$Q4" 5>"$Q5"', "_",
+                        "qemu-riscv64", "-one-insn-per-tb", "-d", "cpu,nochain", "-D", log, f"{d}/{name}"],
+                       capture_output=True, env={**os.environ, "Q3": fds[3], "Q4": fds[4], "Q5": fds[5]})
     steps = parse_log(log)
     diff = compare(pred, steps, image)
     # A signal from the guest is a negative code. 255 is an exit status.
@@ -97,6 +100,13 @@ def check(name, d):
     want_out = open(f"{d}/{name}.stdout", "rb").read() if os.path.exists(f"{d}/{name}.stdout") else b""
     if diff is None and out == "done" and r.stdout != want_out:
         diff = f"stdout {r.stdout!r}, model {want_out!r}"
+    # L-IO: the log (stderr), the monitor's records and the two other sinks, each against the model's events
+    for fd in (2, 3, 4, 5):
+        if diff is None and out == "done":
+            want = open(f"{d}/{name}.fd{fd}", "rb").read()
+            got = r.stderr if fd == 2 else open(fds[fd], "rb").read()
+            if got != want:
+                diff = f"descriptor {fd} {got!r}, model {want!r}"
     if diff is None:
         if out == "done":
             if faulted:
@@ -170,11 +180,24 @@ MUTANTS = [
     ("sb leaks no address", ".next [.addr (Int.ofNat a)] { m with pc := n, mem := fun b", ".next [] { m with pc := n, mem := fun b", False),
     ("sb: decoded as sd", "else if f3Of w = 0 then some (.sb", "else if f3Of w = 0 then some (.sd", False),
     ("write: one byte short", "let as := (List.range len).map", "let as := (List.range (len - 1)).map", False),
-    ("write: bytes reversed", "(.emit \"out\" (as.map fun b => (m.mem b).val))", "(.emit \"out\" (as.reverse.map fun b => (m.mem b).val))", False),
+    ("write: bytes reversed", "writeEv (m.get 10).val (as.map fun b => (m.mem b).val)", "writeEv (m.get 10).val (as.reverse.map fun b => (m.mem b).val)", False),
     ("write leaks no address", "(as.map fun b => .addr (Int.ofNat b))", "[]", False),
     ("write returns 0", "x := m.set 10 (m.get 12) }", "x := m.set 10 (W64.ofNat 0) }", False),
     ("write number wrong", "def sysWrite : W64 := W64.ofNat 64", "def sysWrite : W64 := W64.ofNat 63", False),
-    ("write to any descriptor", "if m.get 10 = W64.ofNat 1 ∧ len", "if True ∧ len", False),
+    # L-IO step 2: the sinks and the monitor's records.
+    ("write to any descriptor", "  | _ => none\n\n/-- The monitor's descriptor", "  | _ => some \"out\"\n\n/-- The monitor's descriptor", False),
+    ("log emitted as out", "  | 2 => some \"log\"", "  | 2 => some \"out\"", False),
+    ("sql at the fs descriptor", "  | 4 => some \"sql\"", "  | 6 => some \"sql\"", False),
+    ("fs sink dropped", "  | 5 => some \"fs\"\n", "", False),
+    ("monitor at descriptor 6", "def monFd : Nat := 3", "def monFd : Nat := 6", False),
+    ("monitor records not events", "  | none => if fd = monFd then monEv bytes else none",
+     "  | none => if fd = monFd then some (.emit \"mon\" bytes) else none", False),
+    ("read taken as check", "else if k = 2 then some (.read r)", "else if k = 2 then some (.check r)", False),
+    ("release taken as read", "else if k = 3 then some (.release r)", "else if k = 3 then some (.read r)", False),
+    ("name one byte short", "String.ofList (name.map Char.ofNat)", "String.ofList (name.dropLast.map Char.ofNat)", False),
+    ("name accepts a space", "fun b => 0x21 ≤ b && b ≤ 0x7e", "fun b => 0x20 ≤ b && b ≤ 0x7e", False),
+    ("name cap 33", "bs.length ≤ 32", "bs.length ≤ 33", False),
+    ("empty name accepted", "1 ≤ bs.length &&", "0 ≤ bs.length &&", False),
     # CAP-01 part 4a: jal
     ("jal links nothing", "x := m.set rd (W64.ofNat (m.pc + 4)) }", "x := m.x }", False),
     ("jal links pc, not pc + 4", "x := m.set rd (W64.ofNat (m.pc + 4)) }", "x := m.set rd (W64.ofNat m.pc) }", False),

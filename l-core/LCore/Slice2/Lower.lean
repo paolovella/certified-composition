@@ -1066,14 +1066,15 @@ theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
   have hsz : (m₄.get 12).val ≤ dataSize := by
     have hs : dataSize = 4096 := rfl
     rw [g12v, hs]; omega
-  have hcond : m₄.get 10 = W64.ofNat 1 ∧ (m₄.get 12).val ≤ dataSize ∧
+  have hcond : (m₄.get 12).val ≤ dataSize ∧
       (((List.range (m₄.get 12).val).map fun i => ((m₄.get 11).val + i) % 2 ^ 64).all (canRead C en)) = true :=
-    ⟨g10, hsz, hall⟩
+    ⟨hsz, hall⟩
+  have g10v : (m₄.get 10).val = 1 := by rw [g10]; rfl
   let m₅ : Mach := { m₄ with pc := m₄.pc + 4, x := m₄.set 10 (m₄.get 12) }
   have s₅ : Slice.Rv.step C en m₄ = .out (.emit "out" (Slots.outBytesS t (List.range' b len)))
       ((List.range (8 * len)).map fun i => .addr (Int.ofNat (dataBase + 8 * b + i))) m₅ := by
     simp only [Slice.Rv.step, hf, hd, hne, g17, ↓reduceIte, sysWriteStep]
-    rw [if_pos hcond, has, List.map_map, List.map_map, ← out_bytes hinv hb, mem₄]
+    rw [if_pos hcond, g10v, has, List.map_map, List.map_map, ← out_bytes hinv hb, mem₄]
     rfl
   have hinv₅ : Inv m₅ t := Inv.mono_mem hinv (by rw [get_upd_other _ _ _ _ (by omega) (by omega), g7, h7]) rfl
   refine ⟨m₅, ?_, by simp only [m₅, p₄], hinv₅⟩

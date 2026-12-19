@@ -50,6 +50,21 @@ def stdoutOf (b : Beh) : List Nat := b.ev.flatMap fun v => match v with
   | .emit "out" d => d
   | _ => []
 
+/-- L-IO: the bytes a run writes to descriptor `fd`. A sink's are its events' payloads. The monitor's are its events, written back as
+    records (kind byte, then the name), so a record the model misreads is written back otherwise than QEMU wrote it. -/
+def fdBytes (fd : Nat) (b : Beh) : List Nat := b.ev.flatMap fun v => match v with
+  | .emit s d => if sinkOf fd = some s then d else []
+  | .check r => if fd = monFd then 1 :: r.toList.map Char.toNat else []
+  | .read r => if fd = monFd then 2 :: r.toList.map Char.toNat else []
+  | .release r => if fd = monFd then 3 :: r.toList.map Char.toNat else []
+  | _ => []
+
+/-- A monitor record: the kind byte, then the name's characters. -/
+def record (k : Nat) (name : String) : List Nat := k :: name.toList.map Char.toNat
+
+/-- `write(fd, data + off, len)`, then nothing else changed but `a0`. -/
+def wr (fd off len : Nat) : List Insn := [.addi a0 0 fd, .addi a1 t2 off, .addi a2 0 len, .addi a7 0 64, .ecall]
+
 /-- An input as the data segment's bytes, with the rest zero. -/
 def dataFn (d : List Byte) : Nat → Byte := fun off => d.getD off (byteOf 0)
 
@@ -117,8 +132,33 @@ def cases : List Case :=
   , ins "write_offset_twice" [.addi a0 0 1, .addi a1 t2 2, .addi a2 0 2, .addi a7 0 64, .ecall, .addi a0 0 1, .addi a1 t2 0, .addi a2 0 1,
       .addi a7 0 64, .ecall, .addi a0 0 0] (inputWord 0x0a5958575655)
   , ins "write_zero_len" [.addi a0 0 1, .add a1 t2 0, .addi a2 0 0, .addi a7 0 64, .ecall, .addi a0 a0 7]
-  , { name := "dev_write_fd2", deviates := true,
-      body := code (stub ++ [.addi a0 0 2, .add a1 t2 0, .addi a2 0 1, .addi a7 0 64, .ecall, .addi a0 0 0] ++ exit), data := inputWord 0x0a }
+  -- L-IO step 2: descriptor 2 is the log since L-IO, so the deviation moved to descriptor 6, which is neither a sink nor the monitor.
+  , { name := "dev_write_fd6", deviates := true,
+      body := code (stub ++ [.addi a0 0 6, .add a1 t2 0, .addi a2 0 1, .addi a7 0 64, .ecall, .addi a0 0 0] ++ exit), data := inputWord 0x0a }
+  , ins "write_log" (wr 2 0 3 ++ [.addi a0 0 0]) ("log".toList.map fun c => byteOf c.toNat)
+  , ins "write_sql" (wr 4 0 4 ++ [.addi a0 0 0]) ("sel;".toList.map fun c => byteOf c.toNat)
+  , ins "write_fs" (wr 5 0 5 ++ [.addi a0 0 0]) ("a/b/c".toList.map fun c => byteOf c.toNat)
+  , ins "write_every_sink" (wr 1 0 2 ++ wr 2 2 2 ++ wr 4 4 2 ++ wr 5 6 2 ++ wr 1 1 1 ++ [.addi a0 0 0])
+      ("ABCDEFGH".toList.map fun c => byteOf c.toNat)
+  , ins "mon_check" (wr 3 0 3 ++ [.add s1 a0 0, .addi a0 0 0]) ((record 1 "db").map byteOf)
+  , ins "mon_read" (wr 3 0 3 ++ [.addi a0 0 0]) ((record 2 "fs").map byteOf)
+  , ins "mon_release" (wr 3 0 4 ++ [.addi a0 0 0]) ((record 3 "tag").map byteOf)
+  , ins "mon_sequence" (wr 3 0 3 ++ wr 3 3 3 ++ wr 1 9 1 ++ wr 3 6 3 ++ [.addi a0 0 0])
+      ((record 1 "db" ++ record 2 "db" ++ record 3 "db").map byteOf ++ [byteOf 0x21])
+  , ins "mon_name_32" (wr 3 0 33 ++ [.addi a0 0 0]) ((record 1 "abcdefghijklmnopqrstuvwxyz012345").map byteOf)
+  , ins "mon_name_edges" (wr 3 0 3 ++ [.addi a0 0 0]) ([1, 0x21, 0x7e].map byteOf)
+  , { name := "dev_mon_name_33", deviates := true,
+      body := code (stub ++ wr 3 0 34 ++ [.addi a0 0 0] ++ exit), data := (record 1 "abcdefghijklmnopqrstuvwxyz0123456").map byteOf }
+  , { name := "dev_mon_empty_name", deviates := true,
+      body := code (stub ++ wr 3 0 1 ++ [.addi a0 0 0] ++ exit), data := [byteOf 1] }
+  , { name := "dev_mon_space", deviates := true,
+      body := code (stub ++ wr 3 0 3 ++ [.addi a0 0 0] ++ exit), data := [1, 0x64, 0x20].map byteOf }
+  , { name := "dev_mon_kind_4", deviates := true,
+      body := code (stub ++ wr 3 0 3 ++ [.addi a0 0 0] ++ exit), data := (record 4 "db").map byteOf }
+  , { name := "dev_mon_kind_0", deviates := true,
+      body := code (stub ++ wr 3 0 3 ++ [.addi a0 0 0] ++ exit), data := (record 0 "db").map byteOf }
+  , { name := "dev_mon_empty", deviates := true,
+      body := code (stub ++ wr 3 0 0 ++ [.addi a0 0 0] ++ exit), data := (record 1 "db").map byteOf }
   , { name := "dev_write_unreadable", deviates := true,
       body := code (stub ++ [.addi a0 0 1, .addi a1 0 0, .addi a2 0 1, .addi a7 0 64, .ecall, .addi a0 0 0] ++ exit) }
   -- CAP-01 part 4a: jal, forward, linking, backward, and past beq's reach
@@ -150,6 +190,8 @@ def writeCase (dir : String) (c : Case) : IO Unit := do
   let head := s!"{r.2.1} {hex r.2.2.val} {beh.cost} {if c.deviates then "deviates" else "exact"}"
   IO.FS.writeFile (path ++ ".pred") ("\n".intercalate (head :: r.1.map line) ++ "\n")
   IO.FS.writeBinFile (path ++ ".stdout") (ByteArray.mk ((stdoutOf beh).map fun n => n.toUInt8).toArray)
+  for fd in [2, 3, 4, 5] do
+    IO.FS.writeBinFile (path ++ s!".fd{fd}") (ByteArray.mk ((fdBytes fd beh).map fun n => n.toUInt8).toArray)
 
 end RvCases
 

@@ -205,20 +205,53 @@ inductive Step where
 /-- The exit syscall's number. -/
 def sysExit : W64 := W64.ofNat 93
 
-/-- The write syscall's number, and the one file descriptor the model writes to: stdout. -/
+/-- The write syscall's number. -/
 def sysWrite : W64 := W64.ofNat 64
 
-/-- **`write(1, buf, len)`, as the event `.emit "out" bytes`** (RC-02). It reads `len` bytes from `buf`, each of which must be
-    readable, and leaks each address it reads. It returns `len` in `a0`, as Linux does for a complete write to stdout.
+/-- **The sinks** (L-IO, `research/2026-12/L-IO-DESIGN.md`): the descriptor a `write` names, and the sink its bytes are emitted to.
+    Descriptor 3 is the monitor (`monEv`), and every other descriptor is none. -/
+def sinkOf : Nat → Option String
+  | 1 => some "out"
+  | 2 => some "log"
+  | 4 => some "sql"
+  | 5 => some "fs"
+  | _ => none
 
-    **Known to be wrong, on purpose:** another descriptor, an unreadable byte or a length over `dataSize` aborts here. Linux
-    would write to that descriptor, or return `-EBADF` or `-EFAULT`. Compiled programs write stdout from the data segment. -/
+/-- The monitor's descriptor. -/
+def monFd : Nat := 3
+
+/-- A monitor record's name: 1 to 32 bytes, each printable ASCII other than a space. -/
+def nameOk (bs : List Nat) : Bool := 1 ≤ bs.length && bs.length ≤ 32 && bs.all fun b => 0x21 ≤ b && b ≤ 0x7e
+
+/-- **A monitor record**: a kind byte (1 `check`, 2 `read`, 3 `release`), then the name. Anything else is none. -/
+def monEv : List Nat → Option Ev
+  | k :: name =>
+    if nameOk name then
+      let r := String.ofList (name.map Char.ofNat)
+      if k = 1 then some (.check r) else if k = 2 then some (.read r) else if k = 3 then some (.release r) else none
+    else none
+  | [] => none
+
+/-- **The event a `write(fd, ·)` of these bytes is**, if any. -/
+def writeEv (fd : Nat) (bytes : List Nat) : Option Ev :=
+  match sinkOf fd with
+  | some s => some (.emit s bytes)
+  | none => if fd = monFd then monEv bytes else none
+
+/-- **`write(fd, buf, len)`, as the event `writeEv fd bytes`** (RC-02, L-IO). It reads `len` bytes from `buf`, each of which must be
+    readable, and leaks each address it reads. It returns `len` in `a0`, as Linux does for a complete write.
+
+    **Known to be wrong, on purpose:** a descriptor that is neither a sink nor the monitor, a malformed monitor record, an unreadable
+    byte or a length over `dataSize` aborts here. Linux would write, or return `-EBADF` or `-EFAULT`. **Assumed, not modelled:** that
+    descriptors 1 to 5 are open when the program starts, and that the monitor permits every check (refusal is `MED-01`'s). -/
 def sysWriteStep (code : List Byte) (e : Env) (m : Mach) (n : Nat) : Step :=
   let a := (m.get 11).val
   let len := (m.get 12).val
   let as := (List.range len).map fun i => (a + i) % 2 ^ 64
-  if m.get 10 = W64.ofNat 1 ∧ len ≤ dataSize ∧ as.all (canRead code e) = true then
-    .out (.emit "out" (as.map fun b => (m.mem b).val)) (as.map fun b => .addr (Int.ofNat b)) { m with pc := n, x := m.set 10 (m.get 12) }
+  if len ≤ dataSize ∧ as.all (canRead code e) = true then
+    match writeEv (m.get 10).val (as.map fun b => (m.mem b).val) with
+    | some v => .out v (as.map fun b => .addr (Int.ofNat b)) { m with pc := n, x := m.set 10 (m.get 12) }
+    | none => .fault []
   else .fault []
 
 /-- **One instruction.** -/
@@ -400,6 +433,8 @@ def env0 : Env where
   wr _ := false
 
 abbrev a0 := 10
+abbrev a1 := 11
+abbrev a2 := 12
 abbrev a7 := 17
 abbrev t0 := 5
 abbrev t2 := 7
@@ -443,6 +478,35 @@ theorem probe_leaks : ¬ Cert.rel (rvLang (fun k => k == 0)) probe := by
     simp [word0, h8]
   have := h 20 _ _ (ha 5) (ha 0) hl
   revert this; decide
+
+/-- Input bytes `l` from position 0, and zero after. -/
+def bytes0 (l : List Nat) : Nat → Byte := fun off => byteOf (l.getD off 0)
+
+/-- **L-IO: one run that shows every kind of event the machine has.** Three monitor records from the input, then the query sink and
+    the path sink, then the result. -/
+def ioProbe : List Byte :=
+  code [ .lui t2 0x20,
+         .addi a0 0 3, .addi a1 t2 0, .addi a2 0 3, .addi a7 0 64, .ecall,
+         .addi a0 0 3, .addi a1 t2 3, .addi a2 0 3, .addi a7 0 64, .ecall,
+         .addi a0 0 3, .addi a1 t2 6, .addi a2 0 3, .addi a7 0 64, .ecall,
+         .addi a0 0 4, .addi a1 t2 1, .addi a2 0 2, .addi a7 0 64, .ecall,
+         .addi a0 0 5, .addi a1 t2 2, .addi a2 0 1, .addi a7 0 64, .ecall,
+         .addi a0 0 0, .addi a7 0 93, .ecall ]
+
+/-- The input: `check db`, `read db`, `release db`, as records. -/
+def ioIn : List Nat := [1, 100, 98, 2, 100, 98, 3, 100, 98]
+
+theorem ioProbe_events :
+    (run ioProbe env0 40 (init ioProbe (bytes0 ioIn) env0)).ev =
+      [.check "db", .read "db", .release "db", .emit "sql" [100, 98], .emit "fs" [98], retEv (W64.ofNat 0)]
+  ∧ (run ioProbe env0 40 (init ioProbe (bytes0 ioIn) env0)).out = .done := by
+  decide
+
+/-- **Refused:** a record of an unknown kind aborts, with no event shown for it. -/
+theorem ioProbe_bad_kind :
+    (run ioProbe env0 40 (init ioProbe (bytes0 (4 :: ioIn.tail)) env0)).ev = []
+  ∧ (run ioProbe env0 40 (init ioProbe (bytes0 (4 :: ioIn.tail)) env0)).out = .abort := by
+  decide
 
 /-- A compressed instruction is outside the model: it aborts here, and runs on the real machine. -/
 theorem compressed_aborts :
