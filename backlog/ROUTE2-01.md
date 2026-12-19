@@ -61,3 +61,7 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   - **The host was not idle.** Measured just after: a game on Windows was using 3 cores, and the CPU ran at 55 to 66% of its base frequency while `guard-selftest` ran
     alone (117 passed). Whether the same held during the run is not known. These times are not evidence about the budgets, and no budget is changed.
   - **Open, for the user:** the budget of a full route 2 check (303, 341, 337 and 361 s measured, against 319), and a CI run on an idle host before the merge.
+- 2026-12-19, **the user's decision: "Raise to 439 s".** `tools/ci-budget/Paolo.tsv`, `export accepted by all six kernels (route 2)`: 319 to 439 s, and no other row.
+  - The number is `ci-budget.sh`'s own rule, `max(ceil(1.3 x s), s + 15)`, on the quietest full CI check measured, 337 s (receipt `rc03-ci2`). The user was shown the number and the reason.
+  - What it costs: a real slowdown of up to about 100 s can pass unnoticed.
+  - **Left:** a green CI run on an idle host, then the user's key for the merge.
