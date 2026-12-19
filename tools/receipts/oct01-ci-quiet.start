@@ -1,0 +1,4 @@
+started: 2026-12-19T23:37:55+01:00
+head: 69cbc64
+command: bash tools/ci.sh
+log: tools/receipts/oct01-ci-quiet.log

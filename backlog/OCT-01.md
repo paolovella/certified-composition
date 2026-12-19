@@ -7,7 +7,7 @@ deps: []
 closes: ['CPP-01 finding of 2026-11-14: `CFront.lex` reads `010` as 10']
 acceptance: CFront's lexer refuses a decimal literal with a leading zero, as CPre's does; `0` alone is still read; a witness of each beside the existing literal witnesses; every existing text and image unchanged; a mutant that drops the check is killed; RC-01-READING states the rule
 kill: if an existing text the first front end reads needs such a literal, stop and report, since the fix would then change a stated program
-status: in-progress
+status: done
 ---
 
 ## Finding
@@ -44,3 +44,5 @@ The second front end (`CPre.lexNum`, `CPP-01`) refuses it, with the witness `lex
 - 2026-12-19, **full CI on `7b3a555`: red on time only** (receipt `oct01-ci`, 2292 s). Every step ran and every verdict is right: route 1, all six kernels of route 2,
   the mutants and the manifest accept. Nine steps went over budget, route 2 682 s of 319 among them, with a game running on the host from start to end. No
   budget is changed. **Left: a green CI run on an idle host.** The item stays in-progress until then.
+- 2026-12-19, **full CI on an idle host: green** (receipt `oct01-ci-quiet`, HEAD `69cbc64`, 974 s, 28 of 28 steps ok). All six kernels of route 2 accept, in 281 s of 319. No
+  budget is changed. **OCT-01 is done** on `rc/oct-01`; the branch is not merged.
