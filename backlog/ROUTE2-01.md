@@ -76,3 +76,5 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   - The number is `ci-budget.sh`'s rule on 278 s, the quietest full CI check (receipt `route2-ci-quiet`). It replaces the 439 s above, whose basis was corrected.
   - The green run `route2-ci-quiet2` (285 s) is within it. A check on a busy host may not be: `route2-ci-cold` took 361 s.
   - **Left:** the user's key for the merge.
+- 2026-12-20, **combined with OCT-01 and GitHub's master, full CI green** (receipt `merge-ci`, HEAD `4e59d9b`, branch `merge/rc-03-route2-oct01`, 922 s, 29 of 29 steps ok). The cache was off,
+  and route 2 took 272 s of 362. Not pushed and not merged: the merge into `master` waits for the user's key.
