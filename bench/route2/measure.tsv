@@ -1,0 +1,16 @@
+mode	check	exit	wall_s	cpu_s	peak_mb
+once	export	0	20.2	18.9	1142
+alone	axioms	0	1.6	1.5	85
+alone	lean	0	134.3	134.3	1921
+alone	paranoid	0	166.4	166.4	2222
+alone	lean4lean	0	184.3	184.2	1831
+alone	nanoda	0	138.5	138.5	3364
+alone	con-leche	0	34.7	443.7	4970
+alone	con-ron	0	20.3	202.9	4032
+together	axioms	0	2.1	2.1	85
+together	lean	0	244.1	225.5	1922
+together	paranoid	0	288.5	266.2	2223
+together	lean4lean	0	303.0	283.9	1831
+together	nanoda	0	258.6	236.1	3364
+together	con-leche	0	72.0	660.3	4706
+together	con-ron	0	48.4	298.2	3986

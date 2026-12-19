@@ -1,0 +1,4 @@
+started: 2026-12-19T00:35:19+01:00
+head: 59447ee
+command: bash bench/route2/measure.sh bench/route2/measure.tsv
+log: tools/receipts/route2-measure.log

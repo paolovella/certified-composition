@@ -33,3 +33,24 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   - **Open:** route 2 took 337 s in CI while lean4lean alone takes 212 s, so running six kernels side by side may cost much of the time. Measure that before building.
 - 2026-12-19, **started**, on branch `g0/route2-cache` from `rc-03/image`. **Step 1, before any design:** `bench/route2/measure.sh` times the export and each
   of route 2's seven checks alone, then all of them side by side as the gate runs them, on one export and an otherwise idle machine. It changes no gate.
+- 2026-12-19, **step 1 measured** (`bench/route2/measure.tsv`, `schedule.tsv`; receipts `route2-measure`, `route2-schedule`). All seven checks accept in every mode.
+  - Alone, in seconds: lean4lean 184, paranoid 166, nanoda 139, lean 134, con-leche 35, con-ron 20, axioms 2. The export takes 20. Side by side, the same seven take 303.
+  - **The open question is answered: yes.** Running together costs lean4lean 119 s more than running alone.
+  - **Scheduling does not fix it.** Two other schedules took 307 s and 333 s, and the gate's own took 341 s in that session, against 303 s in the first. The
+    differences are inside the machine's noise, 38 s between two runs of one schedule.
+  - **So a full check does not reliably fit 319 s, with or without a cache.** The cache removes repeats only. The budget for a full check is the user's decision.
+  - **Parts do not pay yet.** From the table above, a part costs 120 to 165 s of the whole's 212 s, so a changed program would save about a fifth, and a changed
+    library would pay for every part. Parts win when there are more programs.
+  - Two exports of one tree are byte-identical. Of 143 past full or fast CI runs, 61 had the Lean tree of an earlier run (by commit; uncommitted edits are not seen).
+- 2026-12-19, **step 2, the design, before any code.** The whole export is the one part, so each rule above holds as written, and "every declaration is in an
+  accepted part" holds by construction.
+  - **Key:** SHA-256 over the export's bytes, the six checker binaries, Lean's shared libraries (`leanchecker` loads them), `export-check.sh` (it holds the
+    settings) and `export-axioms.py`. Not covered: the system's own C library and kernel.
+  - **Hit:** an entry whose content names that key and says all accept. The axiom check still runs. The output says `cached` and when the full check ran; CI prints it.
+  - **Stored** only after a full run in which every check accepts, and only if the key computed again afterwards is the same. A refusal or a partial run stores nothing.
+  - **The gate never uses it.** `base-gate.sh` and `ci.sh --require-heavy` turn it off: they run a PR's code as the user who owns the cache, so a PR could write an entry.
+    What an entry is worth: it trusts whoever can write to this account's cache directory. It speeds up working runs and is not merge evidence.
+  - **Witness:** `route2-cache-witness.sh`, on stub checkers, so it takes seconds: accepted and refused cases for each rule.
+- 2026-12-19, **step 2 built**. `route2-cache-witness.sh`: 12 passed, 0 failed, in under a second. Nine faults planted in copies (a key without the export, the
+  binaries or the libraries; a stored refusal; a partial run that writes; an entry not read; a cache that never hits; `off` ignored; the gate using it): all nine caught.
+  Next: full CI twice, first with nothing cached, then again on the same tree.

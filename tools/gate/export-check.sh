@@ -13,6 +13,12 @@
 # Limit, stated where the gate is: an accepted export shows the export is well-typed with the
 # allowed axioms. It does not show the export is this project. Here the export is built by this
 # script from the checked-out tree, outside the sandbox.
+#
+# The cache (ROUTE2-01): a full run in which every check accepts leaves an entry, named by a hash of
+# everything the verdict depends on (cache_key below), and a later run with the same key reports that
+# verdict instead of repeating it, saying so. ROUTE2_CACHE is its directory, or `off`. An entry is
+# worth what write access to that directory is worth, so tools/gate/base-gate.sh and
+# `tools/ci.sh --require-heavy`, which run a PR's code, turn it off.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 bin="$(lake env printenv LEAN_SYSROOT 2>/dev/null || dirname "$(dirname "$(elan which lean)")")/bin"
@@ -31,6 +37,32 @@ cat > "$tmp/nanoda.json" <<EOF
  "unpermitted_axiom_hard_error": false, "num_threads": 1,
  "nat_extension": true, "string_extension": true, "print_success_message": true}
 EOF
+cache_key() (  # the export, the checkers, the libraries they load, and the settings (this script)
+  set -e
+  root=$PWD
+  { echo "route2-cache 1"
+    sha256sum < "$exp"
+    sha256sum < "$root/tools/gate/export-check.sh"
+    sha256sum < "$root/tools/gate/export-axioms.py"
+    cd "$bin"; sha256sum leanchecker leanchecker-paranoid lean4lean nanoda_bin con-leche con-ron
+    cd ../lib/lean; sha256sum -- *.so
+  } > "$tmp/key"
+  sha256sum < "$tmp/key" | cut -d' ' -f1
+)
+cache="${ROUTE2_CACHE:-$HOME/.cache/certified-composition/route2}"
+[ -n "${EXPORT_CHECK_ONLY:-}" ] && cache=off   # a partial run neither reads nor writes
+key=""
+if [ "$cache" != off ]; then
+  key=$(cache_key 2>/dev/null) || { key=""; echo "export-check: no cache key, checking in full"; }
+fi
+if [ -n "$key" ] && [ -f "$cache/$key" ] &&
+   [ "$(sed -n 1p "$cache/$key")" = "key $key" ] && [ "$(sed -n 3p "$cache/$key")" = "all kernels accept" ]; then
+  python3 tools/gate/export-axioms.py "$exp" > "$tmp/axioms.log" 2>&1 ||
+    { echo "export-check: axioms REJECTS: $(tail -1 "$tmp/axioms.log")"; exit 1; }
+  echo "export-check: axioms accepts"
+  echo "export-check: all kernels accept (cached: $(sed -n 2p "$cache/$key"), key ${key:0:12})"
+  exit 0
+fi
 fail=0
 # EXPORT_CHECK_ONLY="axioms nanoda" restricts the run to those checks; only the refused witness
 # (tools/gate/witness.sh) uses it, and the real gate never sets it.
@@ -59,5 +91,12 @@ for name in "${names[@]}"; do
   if [ "$rc" = 0 ]; then echo "export-check: $name accepts"
   else echo "export-check: $name REJECTS (exit $rc): $(tail -1 "$tmp/$name.log")"; fail=1; fi
 done
+if [ "$fail" = 0 ] && [ -n "$key" ]; then
+  # Stored only if nothing the key covers changed while the kernels ran; moved into place whole.
+  if [ "$(cache_key 2>/dev/null)" = "$key" ] && mkdir -p "$cache" &&
+     printf 'key %s\nfull check %s\nall kernels accept\n' "$key" "$(date -Is)" > "$cache/.$key.$$" &&
+     mv "$cache/.$key.$$" "$cache/$key"; then :
+  else echo "export-check: verdict not cached"; fi
+fi
 [ "$fail" = 0 ] && [ -z "$only" ] && echo "export-check: all kernels accept"
 exit "$fail"

@@ -6,6 +6,10 @@ landed.
 
 ## Repository verification
 
+- **Route 2 remembers what it accepted** (2026-12-19, ROUTE2-01; `tools/gate/export-check.sh`). An export that all six kernels accepted is not
+  re-checked on the same machine while the export, the checkers, Lean's libraries and the settings are unchanged, and CI prints `cached` when that
+  happens. The base-branch gate and the heavy runner never use it. A full check costs what it did: 303 to 341 s measured, against a budget of 319 s.
+
 - **libsodium's HChaCha20 on its literal RV64 bytes** (2026-12-17, RC-03; `l-core/LCore/Slice2/HChaChaBytes.lean`). `crypto_core_hchacha20`, read from its pinned
   text with `c == NULL`, is constant-time with its output on its 6636-byte image (`hchachaC_ct_bytes`) and runs at most 11595 instructions
   (`hchacha_bound_bytes`), by transfer alone. `leaky_not_ct`: a variant with the same output and one key-dependent address does not have the certificate. See
