@@ -72,3 +72,7 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   - **Correction of record.** This log said on 2026-12-19 that ~~a full check does not reliably fit 319 s~~, and the raise above was put to the user with 337 s as
     the quietest full CI check. Both came from runs slower than these two, which fit 319 s. The same rule on 278 s gives **362 s**, not 439.
   - **Open, for the user:** keep 439 s, or lower it to 362 s. It stays at 439 s, the user's decision, until they say otherwise. Then the user's key for the merge.
+- 2026-12-20, **the user's decision: "Lower to 362 s".** `tools/ci-budget/Paolo.tsv`, `export accepted by all six kernels (route 2)`: 439 to 362 s, and no other row.
+  - The number is `ci-budget.sh`'s rule on 278 s, the quietest full CI check (receipt `route2-ci-quiet`). It replaces the 439 s above, whose basis was corrected.
+  - The green run `route2-ci-quiet2` (285 s) is within it. A check on a busy host may not be: `route2-ci-cold` took 361 s.
+  - **Left:** the user's key for the merge.
