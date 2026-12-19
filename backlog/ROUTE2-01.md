@@ -56,3 +56,8 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   Next: full CI twice, first with nothing cached, then again on the same tree.
 - 2026-12-19, **the first full CI run did not finish** (receipt `route2-ci-cold`, HEAD `fd5b290`): the VM stopped (I-0007). Before that, with nothing cached, all
   six kernels accepted in 361 s against 319 s, and the verdict was cached. Four other steps were over budget too, so the host was slow.
+- 2026-12-19, **full CI with the cache filled: red on time only** (receipt `route2-ci-warm`, HEAD `465cde5`, 1103 s). Route 2 took **20 s** (cached, full check of
+  01:23), against 337 to 361 s uncached in CI. Every step ran, and every verdict is right. Six steps this item does not change went over budget, rule mutants 412 s of 217 among them.
+  - **The host was not idle.** Measured just after: a game on Windows was using 3 cores, and the CPU ran at 55 to 66% of its base frequency while `guard-selftest` ran
+    alone (117 passed). Whether the same held during the run is not known. These times are not evidence about the budgets, and no budget is changed.
+  - **Open, for the user:** the budget of a full route 2 check (303, 341, 337 and 361 s measured, against 319), and a CI run on an idle host before the merge.
