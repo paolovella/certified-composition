@@ -54,6 +54,16 @@ M = [
  ("fs is lowered to the monitor", LOW, "else if k = \"fs\" then 5 else", "else if k = \"fs\" then 3 else"),
  ("the source emits every output as out", S2S, "| .emitB o ns => etick (.emit o (outBytes s ns))", "| .emitB o ns => etick (.emit \"out\" (outBytes s ns))"),
  ("every name is a sink", LOW, "def sinkOk (k : String) : Bool := Slice.Rv.sinkOf (fdOf k) == some k", "def sinkOk (k : String) : Bool := true"),
+ # L-IO step 3b: monitor records (Slice2/Monitor.lean)
+ ("a record byte is stored plus one", LOW, ".addi 8 0 (Int.ofNat b) :: .sb 8 9", ".addi 8 0 (Int.ofNat (b + 1)) :: .sb 8 9"),
+ ("a record is written one byte short", LOW, ":: genRec r 0 ++\n      [.addi 10 0 (Int.ofNat 3), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat r.length)", ":: genRec r 0 ++\n      [.addi 10 0 (Int.ofNat 3), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat (r.length - 1))"),
+ ("the record is written over slot 255", LOW, ".addi 9 7 (Int.ofNat 2047) :: genRec r 0", ".addi 9 7 (Int.ofNat 2039) :: genRec r 0"),
+ ("the record goes to stdout", LOW, ":: genRec r 0 ++\n      [.addi 10 0 (Int.ofNat 3), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat r.length)", ":: genRec r 0 ++\n      [.addi 10 0 (Int.ofNat 1), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat r.length)"),
+ ("any record is accepted", LOW, "  | .mon r => (Slice.Rv.monEv r).isSome\n", "  | .mon r => true\n"),
+ ("the record's stores leak nothing", LOW, "(pc + 4, [.addr (Int.ofNat (recBase + i))])", "(pc + 4, [])"),
+ ("the frame shows no monitor event", CHK, "  | .mon r => (Slice.Rv.monEv r).toList\n", "  | .mon r => []\n"),
+ ("the source drops the monitor's events", S2S, "    | .mon r => monTick r p (run ret n k s a)", "    | .mon r => tick [] p (run ret n k s a)"),
+ ("the model reads kind 2 as check", RVM, "else if k = 2 then some (.read r)", "else if k = 2 then some (.check r)"),
  ("a name is a sink if it has a descriptor", LOW, "def sinkOk (k : String) : Bool := Slice.Rv.sinkOf (fdOf k) == some k", "def sinkOk (k : String) : Bool := fdOf k != 0"),
  ("load reads the wrong word", LOW, "| .load x e => genIdx e ++ [.ld 8 8 (Int.ofNat 512), .sd 8 7", "| .load x e => genIdx e ++ [.ld 8 8 (Int.ofNat 504), .sd 8 7"),
  ("store writes the wrong word", LOW, "| .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 512)]", "| .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 504)]"),
@@ -128,7 +138,7 @@ def build():
     """A resident-memory watchdog, not RLIMIT_AS: an address-space cap stops Lean creating threads, and every build then
     aborts with code 134 before checking a proof. That made the first run of this harness report 19 of 19 killed."""
     with tempfile.TemporaryFile('w+') as log:
-        p = subprocess.Popen(['lake', 'build', 'LCore.Slice2.Bytes', 'LCore.Slice2.Caps', 'LCore.Slice2.Shl', 'LCore.Slice2.Sinks'], cwd=WORK, stdout=log, stderr=subprocess.STDOUT,
+        p = subprocess.Popen(['lake', 'build', 'LCore.Slice2.Bytes', 'LCore.Slice2.Caps', 'LCore.Slice2.Shl', 'LCore.Slice2.Monitor'], cwd=WORK, stdout=log, stderr=subprocess.STDOUT,
                              text=True, start_new_session=True)
         t0 = time.time()
         while p.poll() is None:

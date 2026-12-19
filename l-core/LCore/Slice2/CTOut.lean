@@ -34,6 +34,7 @@ def eraseC : Cmd → Cmd
   | .loadB x ns e => .loadB x ns e
   | .store e v => .store e v
   | .storeB ns e v => .storeB ns e v
+  | .mon r => .mon r
 
 def eraseP (p : Prog) : Prog := { p with body := eraseC p.body }
 
@@ -42,7 +43,7 @@ def eF (f : Frame) : Frame := (eraseC f.1, f.2)
 theorem push_erase : ∀ (c : Cmd) (q : List Nat) (k : List Frame), push (eraseC c) q (k.map eF) = (push c q k).map eF
   | .seq a b, q, k => by simp only [eraseC, push]; rw [push_erase b, push_erase a]
   | .skip, _, _ | .assign _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ | .mon _, _, _ => rfl
   | .emitB o _, _, _ => by by_cases h : o = "out" <;> simp [eraseC, push, eF, h]
 
 theorem tick_viewE (f : Observer) (l : List Lk) (q : List Nat) {r r' : Beh} (h : r.view f = r'.view f) :
@@ -68,6 +69,7 @@ theorem run_view_erase (ret : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store)
       cases c with
       | skip | assign _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ =>
         simp only [List.map, eF, eraseC, run]; exact tick_viewE _ _ _ (ih _ _ _)
+      | mon r => simp only [List.map, eF, eraseC, run]; exact monTick_view_congr _ _ _ (ih _ _ _)
       | emitB o ns =>
         by_cases hout : o = "out"
         case neg =>

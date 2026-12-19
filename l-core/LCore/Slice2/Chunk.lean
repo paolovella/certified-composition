@@ -50,11 +50,13 @@ def chunkC (c : SCmd) (pc : Nat) (t : Slice.Slots.Slots) : List Micro :=
   | .emitB o ws =>
     [(pc, []), (pc + 4, []), (pc + 8, []), (pc + 12, []),
       (pc + 16, (List.range (8 * ws.length)).map fun i => .addr (Int.ofNat (dataBase + 8 * ws.headD 0 + i)))]
+  | .mon r => monMicros r pc
 
 /-- **What a frame emits**, at its last micro-step: the output's bytes for `emitB` (RC-02), and nothing for every other command. -/
 def evC (c : SCmd) (t : Slice.Slots.Slots) : List Ev :=
   match c with
   | .emitB o ws => [.emit o (Slots.outBytesS t ws)]
+  | .mon r => (Slice.Rv.monEv r).toList
   | _ => []
 
 def chunk : TF → Slice.Slots.Slots → List Micro
@@ -107,7 +109,7 @@ theorem push_fok {C : List Byte} : ∀ (c : SCmd) (pc : Nat) (k : List TF), okC 
     exact push_fok a pc _ hc.1 (Slice.Lower.At.left hat) (push_fok b _ k hc.2 hr hk)
   | .skip, _, _, hc, hat, hk | .set _ _, _, _, hc, hat, hk | .ite _ _ _, _, _, hc, hat, hk
   | .loop _ _, _, _, hc, hat, hk | .load _ _, _, _, hc, hat, hk | .loadB _ _ _, _, _, hc, hat, hk
-  | .store _ _, _, _, hc, hat, hk | .storeB _ _ _, _, _, hc, hat, hk | .emitB _ _, _, _, hc, hat, hk =>
+  | .store _ _, _, _, hc, hat, hk | .storeB _ _ _, _, _, hc, hat, hk | .emitB _ _, _, _, hc, hat, hk | .mon _, _, _, hc, hat, hk =>
     ⟨(by intro a b h; cases h), hc, hat, hk⟩
 
 theorem push_chain : ∀ (c : SCmd) (pc : Nat) (k : List TF) (f : Nat), Chain (pc + 4 * sC c) k f →
@@ -119,7 +121,7 @@ theorem push_chain : ∀ (c : SCmd) (pc : Nat) (k : List TF) (f : Nat), Chain (p
     rw [this]; exact h
   | .skip, _, _, _, h | .set _ _, _, _, _, h | .ite _ _ _, _, _, _, h | .loop _ _, _, _, _, h
   | .load _ _, _, _, _, h | .loadB _ _ _, _, _, _, h | .store _ _, _, _, _, h | .storeB _ _ _, _, _, _, h
-  | .emitB _ _, _, _, _, h => ⟨rfl, h⟩
+  | .emitB _ _, _, _, _, h | .mon _, _, _, _, h => ⟨rfl, h⟩
 
 /-- A jump, forward or back. -/
 theorem exec_jmp {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots} {i : Int} {q : Nat}
@@ -341,6 +343,14 @@ theorem chunk_exec {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
     have hl' : (List.range' b len).length = len := List.length_range'
     have hhead : (List.range' b len).headD 0 = b := hB
     simp only [chunkC, nextT, evC, hhead, hl']
+    refine ⟨m', e', hok', ?_, i'⟩
+    simp only [nextK]
+    rw [p']
+    exact hch'
+  | mon r =>
+    simp only [okC] at hoc
+    obtain ⟨m', e', p', i'⟩ := exec_mon (en := en) hoc hinv hat
+    simp only [chunkC, nextT, evC]
     refine ⟨m', e', hok', ?_, i'⟩
     simp only [nextK]
     rw [p']

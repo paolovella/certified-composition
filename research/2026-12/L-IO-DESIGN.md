@@ -62,4 +62,13 @@ another, a name check that accepts a space.
 - Descriptor 1 keeps its event, so the seven literal images and their certificates are untouched. Step 2 checks that each still builds and
   each QEMU comparison still passes.
 - Another descriptor than 1 to 5 still aborts, and stays an expected deviation.
-- No command in the language and no certificate yet: those are steps 3 and 4 of the item.
+- ~~No command in the language and no certificate yet: those are steps 3 and 4 of the item.~~ True when written (2026-12-19, step 2).
+  Step 3 added the commands the same day: `emitB k names` for the four sinks (`Slice2/Sinks.lean`) and `mon rec` for monitor records
+  (`Slice2/Monitor.lean`), through the slots pass and the lowering, whose certificate carries them. The C reading is step 4.
+
+## 6. How the language writes a record (step 3b)
+
+The source command carries the record's bytes, and its event is `Slice.Rv.monEv rec`, the machine's own reading, so the source and the
+machine agree on what a record means by definition, with no second decoder. A record the monitor would not read emits nothing at the
+source, and the lowering refuses it. On the machine the record is stored a byte at a time at the data segment's byte 2048, past the 256
+slots that the lowering's invariant constrains, and written with one `write(3, …)`. No slot is touched, so the slots pass is unchanged.

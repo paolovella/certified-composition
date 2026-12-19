@@ -102,3 +102,32 @@ Today `sysWriteStep` (`Slice/Rv.lean`) accepts descriptor 1 only and produces `E
     by `tools/axioms.sh`; the user's key merges it with the rest.
   - **CI** (receipt `lio-3a-ci`, 1369 s): exit 0, every step that ran passed; route 2's six kernels accept the export in 411 s. Verus is
     absent on this host, a reported status.
+- 2026-12-19, **step 3b done: the monitor's events from the language.**
+  - **A change from the plan, made while building**: the source command is `mon rec`, carrying the record's bytes, and its event is
+    `Slice.Rv.monEv rec`, the machine's own reading. Source and machine agree on a record by definition, and no second decoder or string
+    round trip is trusted. `check r`, `read r` and `release r` are records of kind 1, 2 and 3 (`Monitor.recOf`). A record the monitor
+    would not read emits nothing at the source (`junk_src`), and the lowering refuses it (`okC`: `(monEv rec).isSome`).
+  - **The lowering** (`Lower.lean`): `x9 := x7 + 2047`; per byte `addi x8, x0, b` and `sb x8, (1 + i)(x9)` (`genRec`); then
+    `write(3, recBase, |rec|)`. `recBase` is the data segment's byte 2048. `inv_store_past`: a byte store at or past it leaves every slot's
+    `load8` alone, so `Inv` holds and the slots pass is unchanged. `exec_genRec` stores the bytes by induction on the record;
+    `exec_mon` runs the command and emits `monEv rec`. `monEv_bounds`: an accepted record has at most 33 bytes, each below 128.
+  - Every proof that matches on a command gained its case: `Source` (`monTick`, its `ext`, `out`, `cost` and `lk` lemmas), `Slots`,
+    `Chunk`, `Pass`, `Budget`, `CT` (`monTick_view_congr`) and `CTOut` (a record is not erased; it shows nothing secret).
+  - **Witnesses** (`Slice2/Monitor.lean`): `guarded_src` and `guarded_on_machine`, check, read, a query to `sql`, release and a log line
+    in order; `n32_on_machine`, the longest name; `mon_rules`, each kind, `!`, `~` and a 32-byte name accepted, kinds 0 and 4, the
+    empty name, a space, 33 bytes and the empty record refused; `guarded_rules`, the checkers as before with records in the program. A
+    planted wrong event breaks all three run theorems. lean4lean accepts the module's export (389 MB) in 161 s under a 6 GB cap.
+  - **QEMU** (receipt `lio-3b-outdiff`): `out_diff.py` opens descriptor 3 on a file and compares it with the model's monitor events
+    written back as records. 11 runs, 0 failed; `guarded` wrote `01 64 62 02 64 62 03 64 62` and `n32` its 33 bytes, equal to the model,
+    each with a vacuity line that the records are not empty.
+  - **Mutants**: lowering, 102 of 102 killed (`lio-3b-lowmut`, 1548 s), 9 new: a record byte stored plus one, written one byte short,
+    over slot 255, to stdout; any record accepted; the stores leaking no address; the frame showing no event; the source dropping the
+    events; the model reading kind 2 as `check`. Source checker, 27 of 27 (`lio-3b-slice2mut`), one new: the taint rule forgetting every
+    secret at a record. `ctOutCheck`, 5 of 5 (`lio-3b-ctoutmut`).
+  - `Rv.lean`'s header, a **correction of record**: from step 2 (2026-12-19) until this entry it said ~~a `write` to another descriptor
+    [than 1] … writes or returns an error~~ on the real machine while the model aborts. Descriptors 2 to 5 have been modelled since step 2;
+    it now names descriptors other than 1 to 5 and unread monitor records.
+  - `tools/axioms.expected` regenerated: 43 new declarations; `genC_length` and `genP_length` now also use `Quot.sound`. No claim names
+    either footprint (check-claims clean).
+  - **CI** (receipt `lio-3b-ci`, 1226 s): exit 0, every step that ran passed; route 2's six kernels accept the export in 388 s. Verus is
+    absent on this host, a reported status. **Next: step 4**, the C reading of a call to a stated monitor function, tested against clang.

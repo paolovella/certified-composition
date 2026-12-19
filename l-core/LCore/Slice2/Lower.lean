@@ -146,6 +146,7 @@ def sC : SCmd → Nat
   | .store e v => sE e + 5 + sE v + 1
   | .storeB _ e v => sE e + 2 + sE v + 1
   | .emitB _ _ => 5
+  | .mon r => 2 * r.length + 6
 
 /-- **Does a loop take the short form**, a `beq` each way: its body and its back edge within `beq`'s ±4 KB. -/
 def shortLoop (e : SExpr) (b : SCmd) : Bool := decide (sC b + 2 < 1024) && decide (sE e + 1 + sC b < 1024)
@@ -172,6 +173,15 @@ def fdOf (k : String) : Nat :=
 /-- **A sink the machine has**: its descriptor reads back as itself. -/
 def sinkOk (k : String) : Bool := Slice.Rv.sinkOf (fdOf k) == some k
 
+/-- **A monitor record's bytes, stored past the slots** (L-IO): for byte `b` at index `i`, `x8 := b` and `sb x8, (1 + i)(x9)`, with `x9`
+    holding `dataBase + 2047`, so the record starts at `recBase`. -/
+def genRec : List Nat → Nat → List Insn
+  | [], _ => []
+  | b :: bs, i => .addi 8 0 (Int.ofNat b) :: .sb 8 9 (Int.ofNat (1 + i)) :: genRec bs (i + 1)
+
+/-- The record's first byte: the data segment's byte 2048, the first past the 256 slots that `Inv` constrains. -/
+def recBase : Nat := dataBase + 2048
+
 theorem fdOf_le (k : String) : fdOf k ≤ 5 := by
   unfold fdOf; split <;> (try split) <;> (try split) <;> (try split) <;> omega
 
@@ -193,6 +203,9 @@ def genC : SCmd → List Insn
   | .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 512)]
   | .storeB ws e v =>
     genE e 0 ++ [.andi 8 8 (Int.ofNat (8 * ws.length - 1)), .add 8 8 7] ++ genE v 1 ++ [.sb 9 8 (Int.ofNat (8 * ws.headD 0))]
+  | .mon r =>
+    .addi 9 7 (Int.ofNat 2047) :: genRec r 0 ++
+      [.addi 10 0 (Int.ofNat 3), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat r.length), .addi 17 0 (Int.ofNat 64), .ecall]
   | .emitB k ws =>
     [.addi 10 0 (Int.ofNat (fdOf k)), .addi 11 7 (Int.ofNat (8 * ws.headD 0)), .addi 12 0 (Int.ofNat (8 * ws.length)), .addi 17 0 (Int.ofNat 64), .ecall]
 
@@ -213,9 +226,38 @@ def okC : SCmd → Bool
       decide (ws.headD 0 + ws.length ≤ 64)
   | .emitB k ws => decide (ws = List.range' (ws.headD 0) ws.length) && decide (0 < ws.length) && decide (ws.length ≤ 8) &&
       decide (ws.headD 0 + ws.length ≤ 64) && sinkOk k
+  | .mon r => (Slice.Rv.monEv r).isSome
 
 theorem genIdx_length (e : SExpr) : (genIdx e).length = sE e + 5 := by
   simp only [genIdx, List.length_append, genE_length, List.length_cons, List.length_nil]
+
+theorem genRec_length : ∀ (r : List Nat) (i : Nat), (genRec r i).length = 2 * r.length
+  | [], _ => rfl
+  | _ :: bs, i => by simp only [genRec, List.length_cons, genRec_length bs (i + 1)]; omega
+
+/-- **What the lowering's check on a record gives**: at most 33 bytes, each below 128. -/
+theorem monEv_bounds {r : List Nat} (h : (Slice.Rv.monEv r).isSome = true) : r.length ≤ 33 ∧ ∀ b ∈ r, b < 128 := by
+  match r, h with
+  | k :: name, h =>
+    simp only [Slice.Rv.monEv] at h
+    split at h
+    · rename_i hn
+      simp only [Slice.Rv.nameOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hn
+      obtain ⟨⟨_, hl⟩, hall⟩ := hn
+      have hk : k ≤ 3 := by
+        by_cases h1 : k = 1
+        · omega
+        by_cases h2 : k = 2
+        · omega
+        by_cases h3 : k = 3
+        · omega
+        simp [h1, h2, h3] at h
+      refine ⟨by simp only [List.length_cons]; omega, fun b hb => ?_⟩
+      rcases List.mem_cons.mp hb with rfl | hb
+      · omega
+      · have := hall b hb
+        omega
+    · simp at h
 
 theorem genC_length : ∀ c : SCmd, (genC c).length = sC c
   | .skip => rfl
@@ -233,6 +275,7 @@ theorem genC_length : ∀ c : SCmd, (genC c).length = sC c
   | .store e v => by simp only [genC, sC, List.length_append, genIdx_length, genE_length]; rfl
   | .storeB ws e v => by simp only [genC, sC, List.length_append, genE_length, List.length_cons, List.length_nil]
   | .emitB k ws => rfl
+  | .mon r => by simp only [genC, sC, List.length_cons, List.length_append, genRec_length, List.length_nil]
 
 theorem genIdx_good (e : SExpr) (h : okE e 0 = true) : ∀ i ∈ genIdx e, Good i := by
   intro i hi
@@ -241,6 +284,17 @@ theorem genIdx_good (e : SExpr) (h : okE e 0 = true) : ∀ i ∈ genIdx e, Good 
   · exact genE_good e 0 h i hi
   · subst hi; exact good_andi (by omega) (by omega) (by omega)
   all_goals (subst hi; exact good_add (by omega) (by omega) (by omega))
+
+theorem genRec_good : ∀ (r : List Nat) (i : Nat), (∀ b ∈ r, b < 128) → i + r.length ≤ 33 → ∀ x ∈ genRec r i, Good x
+  | [], _, _, _, x, hx => by simp [genRec] at hx
+  | b :: bs, i, hb, hl, x, hx => by
+    simp only [genRec, List.mem_cons] at hx
+    have hb0 := hb b List.mem_cons_self
+    simp only [List.length_cons] at hl
+    rcases hx with rfl | rfl | hx
+    · exact good_addi (by omega) (by omega) (by omega)
+    · exact Slice.Lower.good_sb (by omega) (by omega) (by omega)
+    · exact genRec_good bs (i + 1) (fun y hy => hb y (List.mem_cons_of_mem _ hy)) (by omega) x hx
 
 theorem genC_good : ∀ c : SCmd, okC c = true → ∀ i ∈ genC c, Good i
   | .skip, _, i, hi => by
@@ -352,6 +406,18 @@ theorem genC_good : ∀ c : SCmd, okC c = true → ∀ i ∈ genC c, Good i
     · exact good_addi (by omega) (by omega) (by omega)
     · exact good_addi (by omega) (by omega) (by omega)
     · exact Slice.Lower.good_ecall
+  | .mon r, h, i, hi => by
+    simp only [okC] at h
+    obtain ⟨hl, hb⟩ := monEv_bounds h
+    simp only [genC, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hi
+    rcases hi with (hi | hi) | hi | hi | hi | hi | hi
+    · subst hi; exact good_addi (by omega) (by omega) (by omega)
+    · exact genRec_good r 0 hb (by omega) i hi
+    · subst hi; exact good_addi (by omega) (by omega) (by omega)
+    · subst hi; exact good_addi (by omega) (by omega) (by omega)
+    · subst hi; exact good_addi (by omega) (by omega) (by omega)
+    · subst hi; exact good_addi (by omega) (by omega) (by omega)
+    · subst hi; exact Slice.Lower.good_ecall
 
 /-! ## Single instructions -/
 
@@ -1101,5 +1167,220 @@ theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
     (Exec.stepAt (q := m.pc + 12) s₄ q₃)))) (ExecE.out s₅)
   rw [p₄] at e
   exact e
+
+/-! ## Monitor records (L-IO step 3b) -/
+
+/-- **A byte store past slot 255 leaves every slot alone.** -/
+theorem inv_store_past {m : Mach} {t : Slice.Slots.Slots} (hinv : Inv m t) {a : Nat} (ha : recBase ≤ a) (q : Nat) (v : Byte) :
+    Inv { m with pc := q, mem := fun b => if b = a then v else m.mem b } t := by
+  have hmax : wordsMax = 256 := rfl
+  refine ⟨hinv.1, fun k hk => ?_⟩
+  rw [← hinv.2 k hk]
+  unfold load8
+  refine congrArg W64.ofNat (foldr8_congr fun i hi => ?_)
+  have hdb : dataBase = 0x20000 := rfl
+  have hlt : slotAddr k + i < 18446744073709551616 := by unfold slotAddr; omega
+  have hne : (slotAddr k + i) % 2 ^ 64 ≠ a := by
+    intro h
+    have h' : (slotAddr k + i) % 2 ^ 64 = slotAddr k + i := Nat.mod_eq_of_lt (by omega)
+    have hr : recBase = dataBase + 2048 := rfl
+    unfold slotAddr at h' h
+    omega
+  simp only [hne, ↓reduceIte]
+
+/-- The record's micro-steps: per byte, the `addi`, then the `sb` and its address. -/
+def recMicros : List Nat → Nat → Nat → List Micro
+  | [], _, _ => []
+  | _ :: bs, i, pc => (pc, []) :: (pc + 4, [.addr (Int.ofNat (recBase + i))]) :: recMicros bs (i + 1) (pc + 8)
+
+theorem recMicros_length : ∀ (r : List Nat) (i pc : Nat), (recMicros r i pc).length = 2 * r.length
+  | [], _, _ => rfl
+  | _ :: bs, i, pc => by simp only [recMicros, List.length_cons, recMicros_length bs (i + 1) (pc + 8)]; omega
+
+/-- **The record's stores**: from index `i`, each byte at `recBase + i + j`, with the slots, `x7` and `x9` as they were, and every byte
+    below `recBase + i` as it was. -/
+theorem exec_genRec {C : List Byte} {en : Env} {t : Slice.Slots.Slots} : ∀ (r : List Nat) (i : Nat) (m : Mach),
+    (∀ b ∈ r, b < 128) → i + r.length ≤ 33 → Inv m t → m.get 9 = W64.ofNat (dataBase + 2047) → At C m.pc (genRec r i) →
+    ∃ m', Exec C en (recMicros r i m.pc) m m' ∧ m'.pc = m.pc + 8 * r.length ∧ Inv m' t ∧ m'.get 9 = m.get 9 ∧
+      (List.range r.length).map (fun j => (m'.mem (recBase + i + j)).val) = r ∧ (∀ a, a < recBase + i → m'.mem a = m.mem a)
+  | [], i, m, _, _, hinv, _, _ => ⟨m, Exec.nil C en m, by simp, hinv, rfl, rfl, fun _ _ => rfl⟩
+  | b :: bs, i, m, hb, hl, hinv, h9, hat => by
+    have hb0 := hb b List.mem_cons_self
+    simp only [List.length_cons] at hl
+    have hat' : At C m.pc ([.addi 8 0 (Int.ofNat b), .sb 8 9 (Int.ofNat (1 + i))] ++ genRec bs (i + 1)) := hat
+    -- x8 := b
+    let m₁ : Mach := { m with pc := m.pc + 4, x := m.set 8 (W64.ofNat (addImm (m.get 0) (Int.ofNat b))) }
+    have s₁ : Slice.Rv.step C en m = .next [] m₁ := step_addi (At.get hat' (j := 0) (by simp) rfl (by omega))
+    have r₁8 : m₁.get 8 = W64.ofNat b := by rw [get_upd_same _ _ _ _ (by omega), get_zero, addi0 b (by omega)]
+    have r₁9 : m₁.get 9 = W64.ofNat (dataBase + 2047) := by rw [get_upd_other _ _ _ _ (by omega) (by omega), h9]
+    have inv₁ : Inv m₁ t := Inv.mono_mem hinv (by rw [get_upd_other _ _ _ _ (by omega) (by omega)]) rfl
+    -- sb x8, (1 + i)(x9)
+    have f₂ : fetchI C m₁.pc = some (.sb 8 9 (Int.ofNat (1 + i))) := At.get hat' (j := 1) (by simp) rfl (by simp only [m₁])
+    have hdb : dataBase = 0x20000 := rfl
+    have hv9 : (W64.ofNat (dataBase + 2047)).val = dataBase + 2047 := ofNat_val (by omega)
+    have haddr : addImm (m₁.get 9) (Int.ofNat (1 + i)) = recBase + i := by
+      rw [r₁9, addImm_val _ _ (by rw [hv9]; omega), hv9]
+      show dataBase + 2047 + (1 + i) = dataBase + 2048 + i
+      omega
+    have hin : inData (recBase + i) = true := by
+      have hs : dataSize = 4096 := rfl
+      have hr : recBase = dataBase + 2048 := rfl
+      simp only [inData, Bool.and_eq_true, decide_eq_true_eq]; omega
+    have s₂ := step_sb (en := en) f₂ haddr hin
+    let m₂ : Mach := { m₁ with pc := m₁.pc + 4, mem := fun a => if a = recBase + i then byteOf (m₁.get 8).val else m₁.mem a }
+    have inv₂ : Inv m₂ t := inv_store_past inv₁ (by omega) _ _
+    have r₂9 : m₂.get 9 = W64.ofNat (dataBase + 2047) := r₁9
+    have p₂ : m₂.pc = m.pc + 8 := by show m.pc + 4 + 4 = m.pc + 8; omega
+    have at₂ : At C m₂.pc (genRec bs (i + 1)) := by
+      have := Slice.Lower.At.right hat'
+      rw [p₂]; simpa using this
+    obtain ⟨m', e', p', inv', g9', hmem', hlow'⟩ :=
+      exec_genRec bs (i + 1) m₂ (fun y hy => hb y (List.mem_cons_of_mem _ hy)) (by omega) inv₂ r₂9 at₂
+    refine ⟨m', ?_, ?_, inv', ?_, ?_, ?_⟩
+    · have e := (Exec.step s₁).trans ((Exec.stepAt (q := m.pc + 4) s₂ rfl).trans e')
+      rw [p₂] at e
+      exact e
+    · rw [p', p₂]; simp only [List.length_cons]; omega
+    · rw [g9', r₂9, h9]
+    · rw [List.length_cons, List.range_succ_eq_map, List.map_cons, List.map_map]
+      have h0 : (m'.mem (recBase + i + 0)).val = b := by
+        rw [hlow' _ (by omega)]
+        simp only [m₂, Nat.add_zero, ↓reduceIte, r₁8, byteOf, ofNat_val (show b < 18446744073709551616 by omega)]
+        omega
+      rw [h0]
+      congr 1
+      refine Eq.trans ?_ hmem'
+      apply List.map_congr_left
+      intro j _
+      simp only [Function.comp]
+      congr 2
+      omega
+    · intro a ha
+      rw [hlow' a (by omega)]
+      have hne : a ≠ recBase + i := by omega
+      simp only [m₂, hne, ↓reduceIte]
+      rfl
+
+/-- The record command's micro-steps: `x9`, the record, four `addi`s, and the `write`, which reads the record's addresses. -/
+def monMicros (r : List Nat) (pc : Nat) : List Micro :=
+  (pc, []) :: recMicros r 0 (pc + 4) ++
+    [(pc + 4 + 8 * r.length, []), (pc + 4 + 8 * r.length + 4, []), (pc + 4 + 8 * r.length + 8, []),
+     (pc + 4 + 8 * r.length + 12, []),
+     (pc + 4 + 8 * r.length + 16, (List.range r.length).map fun i => .addr (Int.ofNat (recBase + i)))]
+
+/-- **`mon r`**: `x9 := x7 + 2047`, the record past the slots, then `write(3, recBase, |r|)`, which the machine reads as `monEv r`. -/
+theorem exec_mon {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots} {r : List Nat}
+    (hok : (Slice.Rv.monEv r).isSome = true) (hinv : Inv m t) (hat : At C m.pc (genC (.mon r))) :
+    ∃ m', ExecE C en (monMicros r m.pc) (Slice.Rv.monEv r).toList m m' ∧ m'.pc = m.pc + 4 * (2 * r.length + 6) ∧ Inv m' t := by
+  obtain ⟨hl, hb⟩ := monEv_bounds hok
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hok
+  have hat' : At C m.pc ([.addi 9 7 (Int.ofNat 2047)] ++ genRec r 0 ++
+      [.addi 10 0 (Int.ofNat 3), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat r.length), .addi 17 0 (Int.ofNat 64), .ecall]) := hat
+  have hdb : dataBase = 0x20000 := rfl
+  have hr : recBase = dataBase + 2048 := rfl
+  have h7 : m.get 7 = W64.ofNat dataBase := hinv.1
+  have hdv : (W64.ofNat dataBase).val = dataBase := ofNat_val (by omega)
+  -- x9 := x7 + 2047
+  let m₁ : Mach := { m with pc := m.pc + 4, x := m.set 9 (W64.ofNat (addImm (m.get 7) (Int.ofNat 2047))) }
+  have s₁ : Slice.Rv.step C en m = .next [] m₁ := step_addi (At.get hat' (j := 0) (by simp) rfl (by omega))
+  have r₁9 : m₁.get 9 = W64.ofNat (dataBase + 2047) := by
+    rw [get_upd_same _ _ _ _ (by omega), h7, addImm_val _ _ (by rw [hdv]; omega), hdv]
+  have inv₁ : Inv m₁ t := Inv.mono_mem hinv (by rw [get_upd_other _ _ _ _ (by omega) (by omega)]) rfl
+  -- the record
+  have at₁ : At C m₁.pc (genRec r 0) := by
+    have := Slice.Lower.At.right (Slice.Lower.At.left hat')
+    simpa [m₁] using this
+  obtain ⟨m₂, e₂, p₂, inv₂, g9₂, hmem₂, _⟩ := exec_genRec (en := en) r 0 m₁ hb (by omega) inv₁ r₁9 at₁
+  have p₂' : m₂.pc = m.pc + 4 + 8 * r.length := by rw [p₂]
+  have at₂ : At C m₂.pc [.addi 10 0 (Int.ofNat 3), .addi 11 9 (Int.ofNat 1), .addi 12 0 (Int.ofNat r.length), .addi 17 0 (Int.ofNat 64),
+      .ecall] := by
+    have := Slice.Lower.At.right hat'
+    rw [p₂']
+    simp only [List.length_append, List.length_cons, List.length_nil, genRec_length] at this
+    have e : m.pc + 4 * (0 + 1 + 2 * r.length) = m.pc + 4 + 8 * r.length := by omega
+    rwa [e] at this
+  have g9₂' : m₂.get 9 = W64.ofNat (dataBase + 2047) := by rw [g9₂, r₁9]
+  have h7₂ : m₂.get 7 = W64.ofNat dataBase := inv₂.1
+  -- a0 := 3
+  let m₃ : Mach := { m₂ with pc := m₂.pc + 4, x := m₂.set 10 (W64.ofNat (addImm (m₂.get 0) (Int.ofNat 3))) }
+  have s₃ : Slice.Rv.step C en m₂ = .next [] m₃ := step_addi (At.get at₂ (j := 0) (by simp) rfl (by omega))
+  -- a1 := x9 + 1
+  let m₄ : Mach := { m₃ with pc := m₃.pc + 4, x := m₃.set 11 (W64.ofNat (addImm (m₃.get 9) (Int.ofNat 1))) }
+  have s₄ : Slice.Rv.step C en m₃ = .next [] m₄ := step_addi (At.get at₂ (j := 1) (by simp) rfl (by simp only [m₃]))
+  -- a2 := |r|
+  let m₅ : Mach := { m₄ with pc := m₄.pc + 4, x := m₄.set 12 (W64.ofNat (addImm (m₄.get 0) (Int.ofNat r.length))) }
+  have s₅ : Slice.Rv.step C en m₄ = .next [] m₅ := step_addi (At.get at₂ (j := 2) (by simp) rfl (by simp only [m₄, m₃]))
+  -- a7 := 64
+  let m₆ : Mach := { m₅ with pc := m₅.pc + 4, x := m₅.set 17 (W64.ofNat (addImm (m₅.get 0) (Int.ofNat 64))) }
+  have s₆ : Slice.Rv.step C en m₅ = .next [] m₆ := step_addi (At.get at₂ (j := 3) (by simp) rfl (by simp only [m₅, m₄, m₃]))
+  have g17 : m₆.get 17 = sysWrite := by rw [get_upd_same _ _ _ _ (by omega), get_zero, addi0 64 (by omega)]; rfl
+  have g12 : (m₆.get 12).val = r.length := by
+    rw [get_upd_other _ _ _ _ (by omega) (by omega), get_upd_same _ _ _ _ (by omega), get_zero, addi0 _ (by omega),
+      ofNat_val (by omega)]
+  have g11 : (m₆.get 11).val = recBase := by
+    rw [get_upd_other _ _ _ _ (by omega) (by omega), get_upd_other _ _ _ _ (by omega) (by omega), get_upd_same _ _ _ _ (by omega),
+      get_upd_other _ _ _ _ (by omega) (by omega), g9₂']
+    have hv9 : (W64.ofNat (dataBase + 2047)).val = dataBase + 2047 := ofNat_val (by omega)
+    rw [addImm_val _ _ (by rw [hv9]; omega), hv9, ofNat_val (by omega), hr]
+  have g10 : (m₆.get 10).val = 3 := by
+    rw [get_upd_other _ _ _ _ (by omega) (by omega), get_upd_other _ _ _ _ (by omega) (by omega),
+      get_upd_other _ _ _ _ (by omega) (by omega), get_upd_same _ _ _ _ (by omega), get_zero, addi0 3 (by omega)]
+    rfl
+  have g7 : m₆.get 7 = W64.ofNat dataBase := by
+    rw [get_upd_other _ _ _ _ (by omega) (by omega), get_upd_other _ _ _ _ (by omega) (by omega),
+      get_upd_other _ _ _ _ (by omega) (by omega), get_upd_other _ _ _ _ (by omega) (by omega), h7₂]
+  have p₆ : m₆.pc = m₂.pc + 16 := by simp only [m₆, m₅, m₄, m₃]
+  have mem₆ : m₆.mem = m₂.mem := rfl
+  -- the ecall
+  have f₇ : fetchI C m₆.pc = some .ecall := At.get at₂ (j := 4) (by simp) rfl (by rw [p₆])
+  obtain ⟨w, hf, hd⟩ := fetchI_parts f₇
+  have hne : ¬ (m₆.get 17 = sysExit) := by rw [g17]; decide
+  have has : ((List.range (m₆.get 12).val).map fun i => ((m₆.get 11).val + i) % 2 ^ 64) =
+      (List.range r.length).map fun i => recBase + i := by
+    rw [g12, g11]
+    apply List.map_congr_left
+    intro i hi
+    have := List.mem_range.mp hi
+    exact Nat.mod_eq_of_lt (by omega)
+  have hall : (((List.range (m₆.get 12).val).map fun i => ((m₆.get 11).val + i) % 2 ^ 64).all (canRead C en)) = true := by
+    rw [has, List.all_eq_true]
+    intro a ha
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ha
+    have := List.mem_range.mp hi
+    have hs : dataSize = 4096 := rfl
+    have hin : inData (recBase + i) = true := by
+      simp only [inData, Bool.and_eq_true, decide_eq_true_eq]; omega
+    simp [canRead, hin]
+  have hsz : (m₆.get 12).val ≤ dataSize := by
+    have hs : dataSize = 4096 := rfl
+    rw [g12, hs]; omega
+  have hcond : (m₆.get 12).val ≤ dataSize ∧
+      (((List.range (m₆.get 12).val).map fun i => ((m₆.get 11).val + i) % 2 ^ 64).all (canRead C en)) = true :=
+    ⟨hsz, hall⟩
+  have hbytes : ((List.range r.length).map fun i => recBase + i).map (fun b => (m₆.mem b).val) = r := by
+    rw [List.map_map, mem₆]
+    refine Eq.trans ?_ hmem₂
+    apply List.map_congr_left
+    intro j _
+    simp only [Function.comp, Nat.add_zero]
+  have hwr : Slice.Rv.writeEv 3 r = some v := by
+    simp only [Slice.Rv.writeEv, Slice.Rv.sinkOf, Slice.Rv.monFd, ↓reduceIte, hv]
+  let m₇ : Mach := { m₆ with pc := m₆.pc + 4, x := m₆.set 10 (m₆.get 12) }
+  have s₇ : Slice.Rv.step C en m₆ = .out v ((List.range r.length).map fun i => .addr (Int.ofNat (recBase + i))) m₇ := by
+    simp only [Slice.Rv.step, hf, hd, hne, g17, ↓reduceIte, sysWriteStep]
+    rw [if_pos hcond, g10, has, hbytes, hwr, List.map_map]
+    rfl
+  have inv₇ : Inv m₇ t := Inv.mono_mem inv₂ (by rw [get_upd_other _ _ _ _ (by omega) (by omega), g7, h7₂]) rfl
+  refine ⟨m₇, ?_, ?_, inv₇⟩
+  · have q₃ : m₃.pc = m.pc + 4 + 8 * r.length + 4 := by simp only [m₃, p₂']
+    have q₄ : m₄.pc = m.pc + 4 + 8 * r.length + 8 := by simp only [m₄, m₃, p₂']
+    have q₅ : m₅.pc = m.pc + 4 + 8 * r.length + 12 := by simp only [m₅, m₄, m₃, p₂']
+    have e := ExecE.pre ((Exec.step s₁).trans (e₂.trans ((Exec.stepAt (q := m.pc + 4 + 8 * r.length) s₃ p₂').trans
+      ((Exec.stepAt (q := m.pc + 4 + 8 * r.length + 4) s₄ q₃).trans ((Exec.stepAt (q := m.pc + 4 + 8 * r.length + 8) s₅ q₄).trans
+        (Exec.stepAt (q := m.pc + 4 + 8 * r.length + 12) s₆ q₅)))))) (ExecE.out s₇)
+    rw [p₆, p₂'] at e
+    simp only [hv, Option.toList_some]
+    simpa [monMicros, m₁, List.append_assoc] using e
+  · simp only [m₇, p₆, p₂']; omega
 
 end LCore.Slice2.Lower

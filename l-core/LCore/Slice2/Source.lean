@@ -13,6 +13,7 @@
   **Limits.** `bound` covers loop-free programs only: a `while` has no budget. No heap, strings, functions or mediation. Nothing here reaches a machine until the later steps carry it.
 -/
 import LCore.Slice.Source
+import LCore.Slice.Rv
 
 namespace LCore.Slice2
 
@@ -35,6 +36,10 @@ inductive Cmd where
   /-- One step that emits the bytes of the words `names` as `.emit k` (RC-02; the sink `k`, L-IO): a writable array, observed at the end.
       The lowering accepts the sinks `out`, `log`, `sql` and `fs` (`Lower.sinkOk`), and refuses any other. -/
   | emitB  : String → List String → Cmd
+  /-- **A monitor record** (L-IO): one step that emits `Slice.Rv.monEv rec`, the event the machine reads from these bytes written to
+      the monitor's descriptor, `check`, `read` or `release` of a name. A record the monitor does not read emits nothing here, and the
+      lowering refuses it (`Lower.okC`). It leaks nothing. -/
+  | mon    : List Nat → Cmd
   deriving DecidableEq, Repr
 
 structure Prog where
@@ -86,6 +91,12 @@ def outBytes (s : Store) (ns : List String) : List Nat :=
 /-- A step that emits `v`, and leaks nothing else. -/
 def etick (v : Ev) (p : List Nat) (r : Beh) : Beh := { tick [] p r with ev := v :: r.ev }
 
+/-- A monitor record's step: its event, if the monitor reads one, and no leakage. -/
+def monTick (r : List Nat) (p : List Nat) (b : Beh) : Beh :=
+  match Slice.Rv.monEv r with
+  | some v => etick v p b
+  | none => tick [] p b
+
 /-- An access's leakage: its masked index. -/
 def addrLk (i : Nat) : Lk := .addr (Int.ofNat i)
 
@@ -109,6 +120,7 @@ def run (ret : Expr) : Nat → List Frame → Store → Arr → Beh
     | .store e v => tick [addrLk (idx (eval e s))] p (run ret n k s (updA a (idx (eval e s)) (eval v s)))
     | .storeB ns e v => tick [addrLk (bidx ns (eval e s))] p (run ret n k (storeAt s ns (bidx ns (eval e s)) (eval v s)) a)
     | .emitB o ns => etick (.emit o (outBytes s ns)) p (run ret n k s a)
+    | .mon r => monTick r p (run ret n k s a)
 
 def zeroA : Arr := fun _ => W64.ofNat 0
 
@@ -130,6 +142,16 @@ theorem etick_ext {a b : Beh} (v : Ev) (p : List Nat) (h : Slice.Ext a b) :
     exact ⟨t, by simp [etick, ← ht]⟩
   · obtain ⟨t, ht⟩ := h.2.2.1
     exact ⟨t, by simp [etick, tick, ← ht]⟩
+
+theorem monTick_ext {a b : Beh} (r : List Nat) (p : List Nat) (h : Slice.Ext a b) :
+    Slice.Ext (monTick r p a) (monTick r p b) := by
+  unfold monTick; split
+  · exact etick_ext _ _ h
+  · exact tick_ext _ _ h
+
+theorem monTick_out (r p : List Nat) (b : Beh) : (monTick r p b).out = b.out := by unfold monTick; split <;> rfl
+theorem monTick_cost (r p : List Nat) (b : Beh) : (monTick r p b).cost = 1 + b.cost := by unfold monTick; split <;> rfl
+theorem monTick_lk (r p : List Nat) (b : Beh) : (monTick r p b).lk = .step p :: b.lk := by unfold monTick; split <;> rfl
 
 theorem run_ext (ret : Expr) : ∀ (n n' : Nat) (k : List Frame) (s : Store) (a : Arr), n ≤ n' →
     Ext (run ret n k s a) (run ret n' k s a) := by
@@ -167,13 +189,14 @@ theorem run_ext (ret : Expr) : ∀ (n n' : Nat) (k : List Frame) (s : Store) (a 
       | store e v => exact tick_ext _ _ (ih m' _ s _ hm)
       | storeB ns e v => exact tick_ext _ _ (ih m' _ _ a hm)
       | emitB o ns => exact etick_ext _ _ (ih m' _ s a hm)
+      | mon r => exact monTick_ext _ _ (ih m' _ s a hm)
 
 def NoSeq (k : List Frame) : Prop := ∀ f ∈ k, ∀ a b, f.1 ≠ .seq a b
 
 theorem push_noSeq : ∀ (c : Cmd) (p : List Nat) (k : List Frame), NoSeq k → NoSeq (push c p k)
   | .seq a b, p, k, h => push_noSeq a _ _ (push_noSeq b _ k h)
   | .skip, _, k, h | .assign _ _, _, k, h | .ite _ _ _, _, k, h | .loop _ _, _, k, h
-  | .load _ _, _, k, h | .loadB _ _ _, _, k, h | .store _ _, _, k, h | .storeB _ _ _, _, k, h | .emitB _ _, _, k, h => by
+  | .load _ _, _, k, h | .loadB _ _ _, _, k, h | .store _ _, _, k, h | .storeB _ _ _, _, k, h | .emitB _ _, _, k, h | .mon _, _, k, h => by
     intro f hf a b
     simp only [push, List.mem_cons] at hf
     rcases hf with rfl | hf
@@ -235,6 +258,9 @@ theorem run_diverge (ret : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store) (a
       | emitB o ns =>
         simp only [run, etick, tick] at hf ⊢
         have := ih k s a hk' hf; omega
+      | mon r =>
+        simp only [run, monTick_out, monTick_cost] at hf ⊢
+        have := ih k s a hk' hf; omega
 
 theorem sliceLang_lawful (E : Type) (P : Nat → Bool) : (sliceLang E P).Lawful where
   ev_mono p i n n' h := (run_ext _ n n' _ _ _ h).2.1
@@ -280,6 +306,7 @@ def highC (st : St) : Cmd → Option St
     if highE st.1 e || ns.isEmpty then none
     else if highE st.1 v then some (ns ++ st.1, st.2) else some st
   | .emitB o ns => if ns.any (fun y => decide (y ∈ st.1)) then none else some st
+  | .mon _ => some st
 
 /-- **The checker**: no secret guard, loop guard, index or result. A loop whose body raises something past its head is retried once from the
     head joined with the body's result, and refused if the body still raises something past that. -/
@@ -378,7 +405,7 @@ theorem push_ft {ret : Expr} : ∀ (c : Cmd) (p : List Nat) {st s₁ s₂ : St} 
   | .ite _ _ _, _, _, _, _, _, hc, hs, hk | .loop _ _, _, _, _, _, _, hc, hs, hk
   | .load _ _, _, _, _, _, _, hc, hs, hk | .loadB _ _ _, _, _, _, _, _, hc, hs, hk
   | .store _ _, _, _, _, _, _, hc, hs, hk | .storeB _ _ _, _, _, _, _, _, hc, hs, hk
-  | .emitB _ _, _, _, _, _, _, hc, hs, hk => FT.cons hc hs hk
+  | .emitB _ _, _, _, _, _, _, hc, hs, hk | .mon _, _, _, _, _, _, hc, hs, hk => FT.cons hc hs hk
 
 theorem low_set {H : List String} {s s' : Store} {x : String} {v v' : W64} (hl : Low H s s') (hv : v = v') :
     Low (H.filter (· ≠ x)) (upd s x v) (upd s' x v') := by
@@ -592,6 +619,11 @@ theorem run_same {ret : Expr} : ∀ (n : Nat) (st : St) (k : List Frame) (s s' :
         simp only [List.any_eq_true, decide_eq_true_eq, not_exists, not_and] at hh
         simp only [run, outBytes_low hl.1 hh]
         rw [ih _ _ s s' a a' hk' (LowS.mono hs hl)]
+      | mon r =>
+        simp only [highC, Option.some.injEq] at hc
+        subst hc
+        simp only [run]
+        rw [ih _ _ s s' a a' hk' (LowS.mono hs hl)]
 
 /-- **`rel` on the source**: at every fuel, on inputs that agree at public positions, whatever the environment, whether or not the run finishes. -/
 theorem sliceCheck_rel {E : Type} {P : Nat → Bool} {p : Prog} (h : sliceCheck P p = true) :
@@ -624,7 +656,7 @@ def costK : List Frame → Nat
 theorem costK_push : ∀ (c : Cmd) (p : List Nat) (k : List Frame), costK (push c p k) = costOf c + costK k
   | .seq a b, p, k => by simp only [push, costK_push a, costK_push b, costOf]; omega
   | .skip, _, _ | .assign _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ | .mon _, _, _ => rfl
 
 def LF (k : List Frame) : Prop := ∀ f ∈ k, loopFree f.1 = true
 
@@ -634,7 +666,7 @@ theorem push_lf : ∀ (c : Cmd) (p : List Nat) (k : List Frame), loopFree c = tr
     exact push_lf a _ _ hc.1 (push_lf b _ _ hc.2 hk)
   | .skip, _, _, hc, hk | .assign _ _, _, _, hc, hk | .ite _ _ _, _, _, hc, hk | .loop _ _, _, _, hc, hk
   | .load _ _, _, _, hc, hk | .loadB _ _ _, _, _, hc, hk | .store _ _, _, _, hc, hk
-  | .storeB _ _ _, _, _, hc, hk | .emitB _ _, _, _, hc, hk => by
+  | .storeB _ _ _, _, _, hc, hk | .emitB _ _, _, _, hc, hk | .mon _, _, _, hc, hk => by
     intro f hf
     simp only [push, List.mem_cons] at hf
     rcases hf with rfl | hf
@@ -662,6 +694,7 @@ theorem run_cost (ret : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store) (a : 
       | store e v => have := ih k s (updA a (idx (eval e s)) (eval v s)) hk'; simp only [run, tick, costK, costOf]; omega
       | storeB ns e v => have := ih k (storeAt s ns (bidx ns (eval e s)) (eval v s)) a hk'; simp only [run, tick, costK, costOf]; omega
       | emitB o ns => have := ih k s a hk'; simp only [run, etick, tick, costK, costOf]; omega
+      | mon r => have := ih k s a hk'; simp only [run, monTick_cost, costK, costOf]; omega
       | loop e b => simp [loopFree] at hc
       | seq c₁ c₂ =>
         simp only [loopFree, Bool.and_eq_true] at hc

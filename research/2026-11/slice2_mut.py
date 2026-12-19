@@ -27,6 +27,8 @@ M = [
  ("result: accepts a secret", "| some st => !highE st.1 p.ret", "| some _ => true"),
  ("semantics: an access leaks nothing, load", "| .load x e => tick [addrLk (idx (eval e s))] p", "| .load x e => tick [] p"),
  ("semantics: an access leaks nothing, store", "| .store e v => tick [addrLk (idx (eval e s))] p", "| .store e v => tick [] p"),
+ # L-IO step 3b: monitor records
+ ("highC forgets every secret at a monitor record", "  | .mon _ => some st\n", "  | .mon _ => some ([], st.2)\n"),
  # RC-02 step 3: byte stores and outputs
  ("storeB: accepts a secret index", "  | .storeB ns e v =>\n    if highE st.1 e || ns.isEmpty then none", "  | .storeB ns e v =>\n    if false || ns.isEmpty then none"),
  ("storeB: a secret value leaves the words low", "else if highE st.1 v then some (ns ++ st.1, st.2) else some st", "else some st"),

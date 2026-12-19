@@ -31,6 +31,8 @@ inductive SCmd where
   | storeB : List Nat → SExpr → SExpr → SCmd
   /-- One step that emits the bytes of the slots `ws` (RC-02). -/
   | emitB : String → List Nat → SCmd
+  /-- A monitor record (L-IO): its event, `Slice.Rv.monEv rec`, if any. -/
+  | mon : List Nat → SCmd
   deriving DecidableEq, Repr
 
 structure SProg where
@@ -85,6 +87,7 @@ def runS (ret : SExpr) : Nat → List SFrame → Slots → Beh
     | .store e v => tick [addrLk (idx (evalS e t))] p (runS ret n k (updS t (arrBase + idx (evalS e t)) (evalS v t)))
     | .storeB ws e v => tick [addrLk (bidxS ws (evalS e t))] p (runS ret n k (storeAtS t ws (bidxS ws (evalS e t)) (evalS v t)))
     | .emitB o ws => etick (.emit o (outBytesS t ws)) p (runS ret n k t)
+    | .mon r => monTick r p (runS ret n k t)
 
 /-- **The slot language.** Its input is the data segment's bytes. -/
 def slotLang (E : Type) (P : Nat → Bool) : Lang where
@@ -132,13 +135,14 @@ theorem runS_ext (ret : SExpr) : ∀ (n n' : Nat) (k : List SFrame) (t : Slots),
       | store e v => exact tick_ext _ _ (ih m' _ _ hm)
       | storeB ws e v => exact tick_ext _ _ (ih m' _ _ hm)
       | emitB o ws => exact etick_ext _ _ (ih m' _ t hm)
+      | mon r => exact monTick_ext _ _ (ih m' _ t hm)
 
 def NoSeqS (k : List SFrame) : Prop := ∀ f ∈ k, ∀ a b, f.1 ≠ .seq a b
 
 theorem pushS_noSeq : ∀ (c : SCmd) (p : List Nat) (k : List SFrame), NoSeqS k → NoSeqS (pushS c p k)
   | .seq a b, p, k, h => pushS_noSeq a _ _ (pushS_noSeq b _ k h)
   | .skip, _, k, h | .set _ _, _, k, h | .ite _ _ _, _, k, h | .loop _ _, _, k, h
-  | .load _ _, _, k, h | .loadB _ _ _, _, k, h | .store _ _, _, k, h | .storeB _ _ _, _, k, h | .emitB _ _, _, k, h => by
+  | .load _ _, _, k, h | .loadB _ _ _, _, k, h | .store _ _, _, k, h | .storeB _ _ _, _, k, h | .emitB _ _, _, k, h | .mon _, _, k, h => by
     intro f hf a b
     simp only [pushS, List.mem_cons] at hf
     rcases hf with rfl | hf
@@ -199,6 +203,9 @@ theorem runS_diverge (ret : SExpr) : ∀ (n : Nat) (k : List SFrame) (t : Slots)
       | emitB o ws =>
         simp only [runS, etick, tick] at hf ⊢
         have := ih k t hk' hf; omega
+      | mon r =>
+        simp only [runS, monTick_out, monTick_cost] at hf ⊢
+        have := ih k t hk' hf; omega
 
 theorem slotLang_lawful (E : Type) (P : Nat → Bool) : (slotLang E P).Lawful where
   ev_mono p i n n' h := (runS_ext _ n n' _ _ h).2.1
@@ -221,6 +228,7 @@ def cvars : Cmd → List String
   | .store e v => evars e ++ evars v
   | .storeB ns e v => ns ++ evars e ++ evars v
   | .emitB o ns => ns
+  | .mon _ => []
 
 def allVars (p : Prog) : List String := cvars p.body ++ evars p.ret
 
@@ -288,6 +296,7 @@ def cC (p : Prog) : Cmd → SCmd
   | .store e v => .store (cE p e) (cE p v)
   | .storeB ns e v => .storeB (ns.map (slotOf p)) (cE p e) (cE p v)
   | .emitB o ns => .emitB o (ns.map (slotOf p))
+  | .mon r => .mon r
 
 def compile (p : Prog) : SProg := { body := cC p p.body, ret := cE p p.ret }
 
@@ -337,7 +346,7 @@ theorem pushS_cC (p : Prog) : ∀ (c : Cmd) (q : List Nat) (k : List Frame),
     simp only [cC, pushS, push]
     rw [pushS_cC p b, pushS_cC p a]
   | .skip, _, _ | .assign _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ | .mon _, _, _ => rfl
 
 def Cov (p : Prog) (k : List Frame) : Prop := ∀ f ∈ k, ∀ x ∈ cvars f.1, x ∈ allVars p
 
@@ -348,7 +357,7 @@ theorem push_cov {p : Prog} : ∀ (c : Cmd) (q : List Nat) (k : List Frame),
     exact push_cov b _ _ (fun x hx => hc x (by simp [cvars, hx])) hk
   | .skip, _, k, hc, hk | .assign _ _, _, k, hc, hk | .ite _ _ _, _, k, hc, hk | .loop _ _, _, k, hc, hk
   | .load _ _, _, k, hc, hk | .loadB _ _ _, _, k, hc, hk | .store _ _, _, k, hc, hk
-  | .storeB _ _ _, _, k, hc, hk | .emitB _ _, _, k, hc, hk => by
+  | .storeB _ _ _, _, k, hc, hk | .emitB _ _, _, k, hc, hk | .mon _, _, k, hc, hk => by
     intro f hf
     simp only [push, List.mem_cons] at hf
     rcases hf with rfl | hf
@@ -493,6 +502,9 @@ theorem runS_sim {p : Prog} (hf : p.inputs.length ≤ 64) (hret : ∀ x ∈ evar
       | emitB o ns =>
         simp only [List.map, cF, cC, runS, run]
         rw [outBytesS_map hr (fun y (hy : y ∈ ns) => hc0 y (by simp [cvars, hy])), ih k s a t hk hr]
+      | mon r =>
+        simp only [List.map, cF, cC, runS, run]
+        rw [ih k s a t hk hr]
 
 /-- **The initial slots hold the initial store and an empty array**, on admissible inputs. -/
 theorem init_rel {p : Prog} {v : Nat → W64} (hv : ∀ k, cap ≤ k → v k = W64.ofNat 0) :

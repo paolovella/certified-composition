@@ -1,0 +1,4 @@
+started: 2026-12-19T22:46:11+00:00
+head: 2615246
+command: python3 research/2026-11/slice2_low_mut.py /tmp/claude-0/s/097751877368/scratchpad/lowmut
+log: tools/receipts/lio-3b-lowmut.log

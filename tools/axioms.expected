@@ -5356,6 +5356,7 @@ LCore.Slice2.CT.earlyExit_refused	LCore.Slice2.CT	propext
 LCore.Slice2.CT.eraseC	LCore.Slice2.CTOut	
 LCore.Slice2.CT.eraseP	LCore.Slice2.CTOut	
 LCore.Slice2.CT.etick_view_congr	LCore.Slice2.CT	propext
+LCore.Slice2.CT.monTick_view_congr	LCore.Slice2.CT	propext
 LCore.Slice2.CT.noOut	LCore.Slice2.CTOut	
 LCore.Slice2.CT.noRet	LCore.Slice2.CT	
 LCore.Slice2.CT.push_erase	LCore.Slice2.CTOut	propext
@@ -5423,6 +5424,8 @@ LCore.Slice2.Cmd.loadB.elim	LCore.Slice2.Source
 LCore.Slice2.Cmd.loadB.noConfusion	LCore.Slice2.Source	
 LCore.Slice2.Cmd.loop.elim	LCore.Slice2.Source	
 LCore.Slice2.Cmd.loop.noConfusion	LCore.Slice2.Source	
+LCore.Slice2.Cmd.mon.elim	LCore.Slice2.Source	
+LCore.Slice2.Cmd.mon.noConfusion	LCore.Slice2.Source	
 LCore.Slice2.Cmd.noConfusion	LCore.Slice2.Source	
 LCore.Slice2.Cmd.noConfusionType	LCore.Slice2.Source	
 LCore.Slice2.Cmd.recOn	LCore.Slice2.Source	
@@ -5630,12 +5633,14 @@ LCore.Slice2.Lower.entry	LCore.Slice2.Pass	Quot.sound,propext
 LCore.Slice2.Lower.evC	LCore.Slice2.Chunk	propext
 LCore.Slice2.Lower.evC_chan	LCore.Slice2.Pass	propext
 LCore.Slice2.Lower.exec_emitB	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
+LCore.Slice2.Lower.exec_genRec	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.exec_guard	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.exec_ite	LCore.Slice2.Chunk	Quot.sound,propext
 LCore.Slice2.Lower.exec_jmp	LCore.Slice2.Chunk	Quot.sound,propext
 LCore.Slice2.Lower.exec_load	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.exec_loadB	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.exec_loop	LCore.Slice2.Chunk	Quot.sound,propext
+LCore.Slice2.Lower.exec_mon	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.exec_set	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.exec_store	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.exec_storeB	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
@@ -5647,13 +5652,16 @@ LCore.Slice2.Lower.flat_range	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.foldr8_congr	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.genC	LCore.Slice2.Lower	
 LCore.Slice2.Lower.genC_good	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
-LCore.Slice2.Lower.genC_length	LCore.Slice2.Lower	propext
+LCore.Slice2.Lower.genC_length	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.genIdx	LCore.Slice2.Lower	
 LCore.Slice2.Lower.genIdx_good	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.genIdx_length	LCore.Slice2.Lower	propext
 LCore.Slice2.Lower.genP	LCore.Slice2.Pass	
 LCore.Slice2.Lower.genP_good	LCore.Slice2.Pass	Classical.choice,Quot.sound,propext
-LCore.Slice2.Lower.genP_length	LCore.Slice2.Pass	propext
+LCore.Slice2.Lower.genP_length	LCore.Slice2.Pass	Quot.sound,propext
+LCore.Slice2.Lower.genRec	LCore.Slice2.Lower	
+LCore.Slice2.Lower.genRec_good	LCore.Slice2.Lower	Quot.sound,propext
+LCore.Slice2.Lower.genRec_length	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.get_upd_other	LCore.Slice2.Lower	propext
 LCore.Slice2.Lower.get_upd_same	LCore.Slice2.Lower	propext
 LCore.Slice2.Lower.good_andi	LCore.Slice2.Lower	Quot.sound,propext
@@ -5662,6 +5670,7 @@ LCore.Slice2.Lower.guard_same	LCore.Slice2.Pass	propext
 LCore.Slice2.Lower.idx_exec	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.inv_store	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.inv_storeB	LCore.Slice2.Lower	Quot.sound,propext
+LCore.Slice2.Lower.inv_store_past	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.jalOk	LCore.Slice2.Lower	
 LCore.Slice2.Lower.jc	LCore.Slice2.Pass	
 LCore.Slice2.Lower.jc_next	LCore.Slice2.Pass	Quot.sound,propext
@@ -5682,6 +5691,8 @@ LCore.Slice2.Lower.mIdx	LCore.Slice2.Lower
 LCore.Slice2.Lower.mIdx_length	LCore.Slice2.Pass	propext
 LCore.Slice2.Lower.maskOK	LCore.Slice2.Lower	
 LCore.Slice2.Lower.mask_mod	LCore.Slice2.Lower	Classical.choice,Quot.sound,propext
+LCore.Slice2.Lower.monEv_bounds	LCore.Slice2.Lower	Quot.sound,propext
+LCore.Slice2.Lower.monMicros	LCore.Slice2.Lower	
 LCore.Slice2.Lower.nextK	LCore.Slice2.Chunk	propext
 LCore.Slice2.Lower.nextS	LCore.Slice2.Pass	propext
 LCore.Slice2.Lower.nextT	LCore.Slice2.Chunk	propext
@@ -5700,6 +5711,9 @@ LCore.Slice2.Lower.pushT	LCore.Slice2.Chunk	propext
 LCore.Slice2.Lower.push_chain	LCore.Slice2.Chunk	Quot.sound,propext
 LCore.Slice2.Lower.push_fok	LCore.Slice2.Chunk	Quot.sound,propext
 LCore.Slice2.Lower.push_fs	LCore.Slice2.Pass	Quot.sound,propext
+LCore.Slice2.Lower.recBase	LCore.Slice2.Lower	
+LCore.Slice2.Lower.recMicros	LCore.Slice2.Lower	
+LCore.Slice2.Lower.recMicros_length	LCore.Slice2.Lower	Quot.sound,propext
 LCore.Slice2.Lower.retPc	LCore.Slice2.Pass	
 LCore.Slice2.Lower.rvPass	LCore.Slice2.Pass	Classical.choice,Quot.sound,propext
 LCore.Slice2.Lower.sC	LCore.Slice2.Lower	
@@ -5737,6 +5751,23 @@ LCore.Slice2.Lower.view_peelE	LCore.Slice2.Pass	Quot.sound,propext
 LCore.Slice2.Lower.view_tick	LCore.Slice2.Pass	propext
 LCore.Slice2.Lower.view_tickE	LCore.Slice2.Pass	propext
 LCore.Slice2.Lower.xf	LCore.Slice2.Pass	Quot.sound,propext
+LCore.Slice2.Monitor.b0	LCore.Slice2.Monitor	
+LCore.Slice2.Monitor.b1	LCore.Slice2.Monitor	
+LCore.Slice2.Monitor.check	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.guarded	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.guarded_on_machine	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.guarded_rules	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.guarded_src	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.junk_src	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.mon_rules	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.n32	LCore.Slice2.Monitor	
+LCore.Slice2.Monitor.n32_on_machine	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.n33	LCore.Slice2.Monitor	propext
+LCore.Slice2.Monitor.one	LCore.Slice2.Monitor	
+LCore.Slice2.Monitor.read	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.recOf	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.release	LCore.Slice2.Monitor	Classical.choice,Quot.sound,propext
+LCore.Slice2.Monitor.sec0	LCore.Slice2.Monitor	
 LCore.Slice2.NoSeq	LCore.Slice2.Source	
 LCore.Slice2.OnMachine.literal_rule	LCore.Slice2.OnMachine	
 LCore.Slice2.OnMachine.pipeline_comp	LCore.Slice2.OnMachine	Classical.choice,Quot.sound,propext
@@ -5840,6 +5871,8 @@ LCore.Slice2.Slots.SCmd.loadB.elim	LCore.Slice2.Slots
 LCore.Slice2.Slots.SCmd.loadB.noConfusion	LCore.Slice2.Slots	
 LCore.Slice2.Slots.SCmd.loop.elim	LCore.Slice2.Slots	
 LCore.Slice2.Slots.SCmd.loop.noConfusion	LCore.Slice2.Slots	
+LCore.Slice2.Slots.SCmd.mon.elim	LCore.Slice2.Slots	
+LCore.Slice2.Slots.SCmd.mon.noConfusion	LCore.Slice2.Slots	
 LCore.Slice2.Slots.SCmd.noConfusion	LCore.Slice2.Slots	
 LCore.Slice2.Slots.SCmd.noConfusionType	LCore.Slice2.Slots	
 LCore.Slice2.Slots.SCmd.recOn	LCore.Slice2.Slots	
@@ -5996,6 +6029,11 @@ LCore.Slice2.low_set	LCore.Slice2.Source	propext
 LCore.Slice2.markedFirst	LCore.Slice2.Source	
 LCore.Slice2.markedFirst_checks	LCore.Slice2.Source	propext
 LCore.Slice2.minusOne	LCore.Slice2.Source	
+LCore.Slice2.monTick	LCore.Slice2.Source	
+LCore.Slice2.monTick_cost	LCore.Slice2.Source	
+LCore.Slice2.monTick_ext	LCore.Slice2.Source	propext
+LCore.Slice2.monTick_lk	LCore.Slice2.Source	
+LCore.Slice2.monTick_out	LCore.Slice2.Source	
 LCore.Slice2.num	LCore.Slice2.Source	
 LCore.Slice2.outBytes	LCore.Slice2.Source	
 LCore.Slice2.outBytes_low	LCore.Slice2.Source	propext

@@ -6,9 +6,9 @@
   test evidence on chosen cases. S-SAIL's proof route is the later link.
 
   **Where it is known to be wrong**, on purpose. It aborts on what it does not model, and the real machine may carry
-  on: a compressed instruction runs, an unknown syscall returns an error, and a `write` to another descriptor or from
-  unreadable memory writes or returns an error (RC-02). A jump outside the code is an abort here, whatever is mapped
-  there. So a certificate on `rvLang` says nothing about a program that uses these, and the compiled programs must not.
+  on: a compressed instruction runs, an unknown syscall returns an error, and a `write` to a descriptor other than 1 to 5,
+  of a monitor record the model does not read (L-IO), or from unreadable memory writes or returns an error (RC-02). A jump
+  outside the code is an abort here, whatever is mapped there. So a certificate on `rvLang` says nothing about a program that uses these, and the compiled programs must not.
   `test/rv_diff.py` runs each of these kinds but the jump as an expected deviation, and requires the model to abort in each.
 
   **Not modelled at all:** timing (cost counts instructions retired), speculation, and attacker-readable residue.

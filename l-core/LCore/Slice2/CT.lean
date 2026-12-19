@@ -38,6 +38,12 @@ theorem etick_view_congr (f : Observer) (v : Ev) (q : List Nat) {r r' : Beh} (h 
   simp only [Beh.view] at he hl hc ho
   simp only [etick, tick, Beh.view, List.filter_cons, he, hl, hc, ho]
 
+theorem monTick_view_congr (f : Observer) (r : List Nat) (q : List Nat) {b b' : Beh} (h : b.view f = b'.view f) :
+    (monTick r q b).view f = (monTick r q b').view f := by
+  unfold monTick; split
+  · exact etick_view_congr _ _ _ h
+  · simp only [tick_view, h]
+
 /-- **The result is all that a program's `ret` changes, and `noRet` does not read it.** -/
 theorem run_view_ret (ret ret' : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store) (a : Arr),
     (run ret n k s a).view noRet = (run ret' n k s a).view noRet := by
@@ -57,6 +63,7 @@ theorem run_view_ret (ret ret' : Expr) : ∀ (n : Nat) (k : List Frame) (s : Sto
       cases c with
       | skip | assign _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ => simp only [run, tick_view, ih]
       | emitB o ns => simp only [run]; exact etick_view_congr _ _ _ (ih _ _ _)
+      | mon r => simp only [run]; exact monTick_view_congr _ _ _ (ih _ _ _)
       | seq c₁ c₂ => exact ih _ _ _
       | ite e c₁ c₂ => simp only [run]; split <;> simp only [tick_view, ih]
       | loop e b => simp only [run]; split <;> simp only [tick_view, ih]
