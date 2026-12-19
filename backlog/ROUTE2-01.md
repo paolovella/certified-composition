@@ -54,3 +54,5 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
 - 2026-12-19, **step 2 built**. `route2-cache-witness.sh`: 12 passed, 0 failed, in under a second. Nine faults planted in copies (a key without the export, the
   binaries or the libraries; a stored refusal; a partial run that writes; an entry not read; a cache that never hits; `off` ignored; the gate using it): all nine caught.
   Next: full CI twice, first with nothing cached, then again on the same tree.
+- 2026-12-19, **the first full CI run did not finish** (receipt `route2-ci-cold`, HEAD `fd5b290`): the VM stopped (I-0007). Before that, with nothing cached, all
+  six kernels accepted in 361 s against 319 s, and the verdict was cached. Four other steps were over budget too, so the host was slow.

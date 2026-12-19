@@ -1,0 +1,4 @@
+ended: 2026-12-19T01:32:22+01:00
+exit: killed
+seconds: unknown
+note: written by hand. The WSL VM stopped at 01:32:22, during "rule mutants". Route 2 had finished: all six kernels accept, in 361 s, and the verdict was cached. Incident I-0007. The full CI is run again as route2-ci-warm.

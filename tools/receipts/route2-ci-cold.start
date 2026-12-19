@@ -1,0 +1,4 @@
+started: 2026-12-19T01:12:10+01:00
+head: fd5b290
+command: bash tools/ci.sh
+log: tools/receipts/route2-ci-cold.log
