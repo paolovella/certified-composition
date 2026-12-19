@@ -7,7 +7,7 @@ deps: []
 closes: ['CPP-01 finding of 2026-11-14: `CFront.lex` reads `010` as 10']
 acceptance: CFront's lexer refuses a decimal literal with a leading zero, as CPre's does; `0` alone is still read; a witness of each beside the existing literal witnesses; every existing text and image unchanged; a mutant that drops the check is killed; RC-01-READING states the rule
 kill: if an existing text the first front end reads needs such a literal, stop and report, since the fix would then change a stated program
-status: planned
+status: in-progress
 ---
 
 ## Finding
@@ -32,3 +32,12 @@ The second front end (`CPre.lexNum`, `CPP-01`) refuses it, with the witness `lex
    and the code read it as decimal.
 
 ## Log
+
+- 2026-12-19, **started**, on branch `rc/oct-01` from `rc-03/image`, by the plan above. The witness is stated on character codes in `CFront.lean`, so no generated
+  text is needed. "Every image unchanged" is checked by the build: the images are literals in the theorems.
+- 2026-12-19, **steps 1 to 5 done.** `CFront.lexF` refuses a digit run longer than one that starts with `0`, as `CPre.lexNum` does. Witness `lex_leading_zero`: `010`
+  and `00` refused; `0`, `0U`, `10` and `100` read. The build passes with no other Lean file changed, so every stated program and image is unchanged.
+  - Mutants: 35 of 35 killed, the new one ("a leading zero is read as decimal") among them, and the unmutated copy builds.
+  - **The kill criterion did not fire.** All 29 texts of `CSrc.lean` decoded again: 155 literals, none with a leading zero, and the scan finds a planted one. So no
+    text that was refused before is now refused for this reason instead.
+  - Left: full CI.
