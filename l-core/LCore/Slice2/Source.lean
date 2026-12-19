@@ -32,8 +32,9 @@ inductive Cmd where
   | store  : Expr → Expr → Cmd
   /-- `names[i] = v`, the low byte of `v` into byte `i` of the words `names` (RC-02): `sodium_add`'s `a[i] = (unsigned char) c`. -/
   | storeB : List String → Expr → Expr → Cmd
-  /-- One step that emits the bytes of the words `names` as `.emit "out"` (RC-02): a writable array, observed at the end. -/
-  | emitB  : List String → Cmd
+  /-- One step that emits the bytes of the words `names` as `.emit k` (RC-02; the sink `k`, L-IO): a writable array, observed at the end.
+      The lowering accepts the sinks `out`, `log`, `sql` and `fs` (`Lower.sinkOk`), and refuses any other. -/
+  | emitB  : String → List String → Cmd
   deriving DecidableEq, Repr
 
 structure Prog where
@@ -107,7 +108,7 @@ def run (ret : Expr) : Nat → List Frame → Store → Arr → Beh
     | .loadB x ns e => tick [addrLk (bidx ns (eval e s))] p (run ret n k (upd s x (byteAt s ns (bidx ns (eval e s)))) a)
     | .store e v => tick [addrLk (idx (eval e s))] p (run ret n k s (updA a (idx (eval e s)) (eval v s)))
     | .storeB ns e v => tick [addrLk (bidx ns (eval e s))] p (run ret n k (storeAt s ns (bidx ns (eval e s)) (eval v s)) a)
-    | .emitB ns => etick (.emit "out" (outBytes s ns)) p (run ret n k s a)
+    | .emitB o ns => etick (.emit o (outBytes s ns)) p (run ret n k s a)
 
 def zeroA : Arr := fun _ => W64.ofNat 0
 
@@ -165,14 +166,14 @@ theorem run_ext (ret : Expr) : ∀ (n n' : Nat) (k : List Frame) (s : Store) (a 
       | loadB x ns e => exact tick_ext _ _ (ih m' _ _ a hm)
       | store e v => exact tick_ext _ _ (ih m' _ s _ hm)
       | storeB ns e v => exact tick_ext _ _ (ih m' _ _ a hm)
-      | emitB ns => exact etick_ext _ _ (ih m' _ s a hm)
+      | emitB o ns => exact etick_ext _ _ (ih m' _ s a hm)
 
 def NoSeq (k : List Frame) : Prop := ∀ f ∈ k, ∀ a b, f.1 ≠ .seq a b
 
 theorem push_noSeq : ∀ (c : Cmd) (p : List Nat) (k : List Frame), NoSeq k → NoSeq (push c p k)
   | .seq a b, p, k, h => push_noSeq a _ _ (push_noSeq b _ k h)
   | .skip, _, k, h | .assign _ _, _, k, h | .ite _ _ _, _, k, h | .loop _ _, _, k, h
-  | .load _ _, _, k, h | .loadB _ _ _, _, k, h | .store _ _, _, k, h | .storeB _ _ _, _, k, h | .emitB _, _, k, h => by
+  | .load _ _, _, k, h | .loadB _ _ _, _, k, h | .store _ _, _, k, h | .storeB _ _ _, _, k, h | .emitB _ _, _, k, h => by
     intro f hf a b
     simp only [push, List.mem_cons] at hf
     rcases hf with rfl | hf
@@ -231,7 +232,7 @@ theorem run_diverge (ret : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store) (a
       | storeB ns e v =>
         simp only [run, tick] at hf ⊢
         have := ih k _ a hk' hf; omega
-      | emitB ns =>
+      | emitB o ns =>
         simp only [run, etick, tick] at hf ⊢
         have := ih k s a hk' hf; omega
 
@@ -278,7 +279,7 @@ def highC (st : St) : Cmd → Option St
   | .storeB ns e v =>
     if highE st.1 e || ns.isEmpty then none
     else if highE st.1 v then some (ns ++ st.1, st.2) else some st
-  | .emitB ns => if ns.any (fun y => decide (y ∈ st.1)) then none else some st
+  | .emitB o ns => if ns.any (fun y => decide (y ∈ st.1)) then none else some st
 
 /-- **The checker**: no secret guard, loop guard, index or result. A loop whose body raises something past its head is retried once from the
     head joined with the body's result, and refused if the body still raises something past that. -/
@@ -377,7 +378,7 @@ theorem push_ft {ret : Expr} : ∀ (c : Cmd) (p : List Nat) {st s₁ s₂ : St} 
   | .ite _ _ _, _, _, _, _, _, hc, hs, hk | .loop _ _, _, _, _, _, _, hc, hs, hk
   | .load _ _, _, _, _, _, _, hc, hs, hk | .loadB _ _ _, _, _, _, _, _, hc, hs, hk
   | .store _ _, _, _, _, _, _, hc, hs, hk | .storeB _ _ _, _, _, _, _, _, hc, hs, hk
-  | .emitB _, _, _, _, _, _, hc, hs, hk => FT.cons hc hs hk
+  | .emitB _ _, _, _, _, _, _, hc, hs, hk => FT.cons hc hs hk
 
 theorem low_set {H : List String} {s s' : Store} {x : String} {v v' : W64} (hl : Low H s s') (hv : v = v') :
     Low (H.filter (· ≠ x)) (upd s x v) (upd s' x v') := by
@@ -581,7 +582,7 @@ theorem run_same {ret : Expr} : ∀ (n : Nat) (st : St) (k : List Frame) (s s' :
         simp only [run, hg]
         rw [hg] at hnew
         rw [ih _ _ _ _ _ _ hk' (LowS.mono hs hnew)]
-      | emitB ns =>
+      | emitB o ns =>
         simp only [highC] at hc
         split at hc
         · simp at hc
@@ -623,7 +624,7 @@ def costK : List Frame → Nat
 theorem costK_push : ∀ (c : Cmd) (p : List Nat) (k : List Frame), costK (push c p k) = costOf c + costK k
   | .seq a b, p, k => by simp only [push, costK_push a, costK_push b, costOf]; omega
   | .skip, _, _ | .assign _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ => rfl
 
 def LF (k : List Frame) : Prop := ∀ f ∈ k, loopFree f.1 = true
 
@@ -633,7 +634,7 @@ theorem push_lf : ∀ (c : Cmd) (p : List Nat) (k : List Frame), loopFree c = tr
     exact push_lf a _ _ hc.1 (push_lf b _ _ hc.2 hk)
   | .skip, _, _, hc, hk | .assign _ _, _, _, hc, hk | .ite _ _ _, _, _, hc, hk | .loop _ _, _, _, hc, hk
   | .load _ _, _, _, hc, hk | .loadB _ _ _, _, _, hc, hk | .store _ _, _, _, hc, hk
-  | .storeB _ _ _, _, _, hc, hk | .emitB _, _, _, hc, hk => by
+  | .storeB _ _ _, _, _, hc, hk | .emitB _ _, _, _, hc, hk => by
     intro f hf
     simp only [push, List.mem_cons] at hf
     rcases hf with rfl | hf
@@ -660,7 +661,7 @@ theorem run_cost (ret : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store) (a : 
       | loadB x ns e => have := ih k (upd s x (byteAt s ns (bidx ns (eval e s)))) a hk'; simp only [run, tick, costK, costOf]; omega
       | store e v => have := ih k s (updA a (idx (eval e s)) (eval v s)) hk'; simp only [run, tick, costK, costOf]; omega
       | storeB ns e v => have := ih k (storeAt s ns (bidx ns (eval e s)) (eval v s)) a hk'; simp only [run, tick, costK, costOf]; omega
-      | emitB ns => have := ih k s a hk'; simp only [run, etick, tick, costK, costOf]; omega
+      | emitB o ns => have := ih k s a hk'; simp only [run, etick, tick, costK, costOf]; omega
       | loop e b => simp [loopFree] at hc
       | seq c₁ c₂ =>
         simp only [loopFree, Bool.and_eq_true] at hc
@@ -821,7 +822,7 @@ theorem secretStoreB_refused : sliceCheck sec0 secretStoreB = false := by decide
 theorem secretStoreB_leaks : ¬ Cert.rel (sliceLang Unit sec0) secretStoreB := leak_lk (n := 5) (a := 1) (a' := 2) (b := 1) (by decide)
 
 /-- **Refused, the output rule** (RC-02): an output of a secret word, and the output shows it. -/
-def secretEmit : Prog := { inputs := ["s", "n"], body := .emitB ["s"], ret := num 0 }
+def secretEmit : Prog := { inputs := ["s", "n"], body := .emitB "out" ["s"], ret := num 0 }
 theorem secretEmit_refused : sliceCheck sec0 secretEmit = false := by decide
 theorem secretEmit_leaks : ¬ Cert.rel (sliceLang Unit sec0) secretEmit := leak_ev (n := 5) (a := 1) (a' := 2) (b := 1) (by decide)
 

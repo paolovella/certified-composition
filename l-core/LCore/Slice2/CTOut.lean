@@ -3,7 +3,8 @@
   `crypto_verify_16`'s result did, so `ctCheck` refuses it. The certificate is `relView` with `noOut`, an observer that reads neither the
   result nor the output.
 
-  **The proof reuses RC-01's.** `eraseP p` is `p` with every `emitB` replaced by `skip`. The two have the same `noOut` view at every fuel:
+  **The proof reuses RC-01's.** `eraseP p` is `p` with every `emitB "out"` replaced by `skip`; an output to another sink (L-IO) stays,
+  and `ctCheck` judges it as any other event. The two have the same `noOut` view at every fuel:
   both commands tick once and leak nothing, and `noOut` drops the only difference, the output event. So `ctCheck` of `eraseP p` gives
   `relView noRet` for `eraseP p`, and `noOut` reads less than `noRet`.
 
@@ -21,9 +22,9 @@ open Ops (lit)
 /-- **The observer for constant time with an output**: every channel but the result's and the output's. -/
 def noOut : Observer := fun c => decide (c ≠ .ext "ret" ∧ c ≠ .emit "out")
 
-/-- Every `emitB`, as `skip`. -/
+/-- Every `emitB "out"`, as `skip`. An output to any other sink stays (L-IO). -/
 def eraseC : Cmd → Cmd
-  | .emitB _ => .skip
+  | .emitB o ns => if o = "out" then .skip else .emitB o ns
   | .seq a b => .seq (eraseC a) (eraseC b)
   | .ite e a b => .ite e (eraseC a) (eraseC b)
   | .loop e b => .loop e (eraseC b)
@@ -41,7 +42,8 @@ def eF (f : Frame) : Frame := (eraseC f.1, f.2)
 theorem push_erase : ∀ (c : Cmd) (q : List Nat) (k : List Frame), push (eraseC c) q (k.map eF) = (push c q k).map eF
   | .seq a b, q, k => by simp only [eraseC, push]; rw [push_erase b, push_erase a]
   | .skip, _, _ | .assign _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ => rfl
+  | .emitB o _, _, _ => by by_cases h : o = "out" <;> simp [eraseC, push, eF, h]
 
 theorem tick_viewE (f : Observer) (l : List Lk) (q : List Nat) {r r' : Beh} (h : r.view f = r'.view f) :
     (tick l q r).view f = (tick l q r').view f := by
@@ -66,8 +68,12 @@ theorem run_view_erase (ret : Expr) : ∀ (n : Nat) (k : List Frame) (s : Store)
       cases c with
       | skip | assign _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ =>
         simp only [List.map, eF, eraseC, run]; exact tick_viewE _ _ _ (ih _ _ _)
-      | emitB ns =>
-        simp only [List.map, eF, eraseC, run]
+      | emitB o ns =>
+        by_cases hout : o = "out"
+        case neg =>
+          simp only [List.map, eF, eraseC, hout, ↓reduceIte, run]; exact etick_view_congr _ _ _ (ih _ _ _)
+        subst hout
+        simp only [List.map, eF, eraseC, ↓reduceIte, run]
         have hv : noOut (Ev.emit "out" (outBytes s ns)).chan = false := rfl
         have h := ih k s a
         have he := congrArg Beh.ev h
@@ -154,7 +160,7 @@ theorem put1_not_noRet : ¬ Cert.relView (sliceLang Unit secX) (sliceLang Unit s
 
 /-- **Refused**: the output's index rule holds still. A store at a secret index is refused by `ctOutCheck`. -/
 theorem ctOut_secretIndex_refused :
-    ctOutCheck secX { inputs := ["x0", "x1"], body := .seq (.storeB ["x1"] (.var "x0") (lit 1)) (.emitB ["x1"]), ret := lit 0 } = false := by
+    ctOutCheck secX { inputs := ["x0", "x1"], body := .seq (.storeB ["x1"] (.var "x0") (lit 1)) (.emitB "out" ["x1"]), ret := lit 0 } = false := by
   decide
 
 end LCore.Slice2.CT

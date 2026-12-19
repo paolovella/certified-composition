@@ -41,7 +41,7 @@ theorem src_step (ret : SExpr) {c : SCmd} (hc : ∀ a b, c ≠ .seq a b) (n : Na
     runS ret (n + 1) ((c, q) :: ks) t = tickE (evC c t) (lkOf c t) q (runS ret n (nextS c q ks t) (nextT c t)) := by
   cases c with
   | seq a b => exact absurd rfl (hc a b)
-  | skip | set _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ => rfl
+  | skip | set _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ _ => rfl
   | ite e a b =>
     by_cases hg : (evalS e t).val ≠ 0
     · simp [runS, lkOf, nextS, nextT, hg, tickE, evC, tick]
@@ -61,7 +61,7 @@ theorem Corr.push : ∀ (c : SCmd) (q : List Nat) (pc : Nat) {ks : List SFrame} 
   | .seq a b, q, pc, _, _, h => Corr.push a _ _ (Corr.push b _ _ h)
   | .skip, _, _, _, _, h | .set _ _, _, _, _, _, h | .ite _ _ _, _, _, _, _, h | .loop _ _, _, _, _, _, h
   | .load _ _, _, _, _, _, h | .loadB _ _ _, _, _, _, _, h | .store _ _, _, _, _, _, h | .storeB _ _ _, _, _, _, _, h
-  | .emitB _, _, _, _, _, h => Corr.cmd h
+  | .emitB _ _, _, _, _, _, h => Corr.cmd h
 
 theorem Corr.next {ks : List SFrame} {k : List TF} (h : Corr ks k) (c : SCmd) (q : List Nat) (pc : Nat) (t : Slice.Slots.Slots) :
     Corr (nextS c q ks t) (nextK c pc k t) := by
@@ -140,7 +140,7 @@ def stepC : SCmd → Nat
   | .loadB _ _ e => sE e + 4
   | .store e v => sE e + 5 + sE v + 1
   | .storeB _ e v => sE e + 2 + sE v + 1
-  | .emitB _ => 5
+  | .emitB _ _ => 5
 
 /-- The largest `stepC` over every frame a command can push, its branches and loop body included. -/
 def stepMax : SCmd → Nat
@@ -155,12 +155,12 @@ def stepMax : SCmd → Nat
   | .loadB x ws e => stepC (.loadB x ws e)
   | .store e v => stepC (.store e v)
   | .storeB ws e v => stepC (.storeB ws e v)
-  | .emitB ws => stepC (.emitB ws)
+  | .emitB o ws => stepC (.emitB o ws)
 
 theorem stepC_le : ∀ (c : SCmd), stepC c ≤ stepMax c
   | .seq _ _ => Nat.zero_le _
   | .ite _ _ _ | .loop _ _ => Nat.le_max_left _ _
-  | .skip | .set _ _ | .load _ _ | .loadB _ _ _ | .store _ _ | .storeB _ _ _ | .emitB _ => Nat.le_refl _
+  | .skip | .set _ _ | .load _ _ | .loadB _ _ _ | .store _ _ | .storeB _ _ _ | .emitB _ _ => Nat.le_refl _
 
 def FS (L : Nat) : List TF → Prop
   | [] => True
@@ -178,12 +178,12 @@ theorem push_fs {L : Nat} : ∀ (c : SCmd) (pc : Nat) (k : List TF), stepMax c �
     exact push_fs a _ _ (by omega) (push_fs b _ _ (by omega) hk)
   | .skip, _, _, h, hk | .set _ _, _, _, h, hk | .ite _ _ _, _, _, h, hk | .loop _ _, _, _, h, hk
   | .load _ _, _, _, h, hk | .loadB _ _ _, _, _, h, hk | .store _ _, _, _, h, hk | .storeB _ _ _, _, _, h, hk
-  | .emitB _, _, _, h, hk => ⟨h, hk⟩
+  | .emitB _ _, _, _, h, hk => ⟨h, hk⟩
 
 theorem jc_push : ∀ (c : SCmd) (pc : Nat) (k : List TF), jc (pushT c pc k) = jc k
   | .seq a b, pc, k => by simp only [pushT, jc_push a, jc_push b]
   | .skip, _, _ | .set _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ => rfl
 
 theorem next_fs {L : Nat} {c : SCmd} {pc : Nat} {k : List TF} (t : Slice.Slots.Slots) (hc : stepMax c ≤ L) (hk : FS L k) : FS L (nextK c pc k t) := by
   cases c with
@@ -240,7 +240,7 @@ theorem chunk_length {c : SCmd} (pc : Nat) (k : List TF) (t : Slice.Slots.Slots)
   | load x e => simp [chunkC, nextK, stepC, mIdx_length]
   | store e v => simp [chunkC, nextK, stepC, mIdx_length, mE_length]; omega
   | storeB ws e v => simp [chunkC, nextK, stepC, mE_length]; omega
-  | emitB ws => simp [chunkC, nextK, stepC]
+  | emitB o ws => simp [chunkC, nextK, stepC]
 
 /-! ## The end of a run -/
 
@@ -534,7 +534,7 @@ theorem same_step {c : SCmd} {t t' : Slice.Slots.Slots} (h : lkOf c t = lkOf c t
   | storeB ws e v =>
     simp only [lkOf, addrLk, List.cons.injEq, Lk.addr.injEq, Int.ofNat.injEq, and_true] at h
     exact ⟨by simp only [chunkC, h], rfl, rfl⟩
-  | emitB ws => exact ⟨rfl, rfl, rfl⟩
+  | emitB o ws => exact ⟨rfl, rfl, rfl⟩
 
 theorem next_noSeq {c : SCmd} {q : List Nat} {ks : List SFrame} (t : Slice.Slots.Slots) (h : Slots.NoSeqS ((c, q) :: ks)) : Slots.NoSeqS (nextS c q ks t) := by
   have ht : Slots.NoSeqS ks := fun x hx => h x (List.mem_cons_of_mem _ hx)

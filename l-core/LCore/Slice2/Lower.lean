@@ -145,7 +145,7 @@ def sC : SCmd → Nat
   | .loadB _ _ e => sE e + 4
   | .store e v => sE e + 5 + sE v + 1
   | .storeB _ e v => sE e + 2 + sE v + 1
-  | .emitB _ => 5
+  | .emitB _ _ => 5
 
 /-- **Does a loop take the short form**, a `beq` each way: its body and its back edge within `beq`'s ±4 KB. -/
 def shortLoop (e : SExpr) (b : SCmd) : Bool := decide (sC b + 2 < 1024) && decide (sE e + 1 + sC b < 1024)
@@ -165,6 +165,16 @@ def longOk (e : SExpr) (b : SCmd) : Bool :=
 def genIdx (e : SExpr) : List Insn :=
   genE e 0 ++ [.andi 8 8 (Int.ofNat 63), .add 8 8 8, .add 8 8 8, .add 8 8 8, .add 8 8 7]
 
+/-- **A sink's descriptor** (L-IO): `out` 1, `log` 2, `sql` 4, `fs` 5, as `Slice.Rv.sinkOf` reads them back, and 0 for any other name. -/
+def fdOf (k : String) : Nat :=
+  if k = "out" then 1 else if k = "log" then 2 else if k = "sql" then 4 else if k = "fs" then 5 else 0
+
+/-- **A sink the machine has**: its descriptor reads back as itself. -/
+def sinkOk (k : String) : Bool := Slice.Rv.sinkOf (fdOf k) == some k
+
+theorem fdOf_le (k : String) : fdOf k ≤ 5 := by
+  unfold fdOf; split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
 def genC : SCmd → List Insn
   | .skip => [.addi 0 0 (Int.ofNat 0)]
   | .set n e => genE e 0 ++ [.sd 8 7 (Int.ofNat (8 * n))]
@@ -183,8 +193,8 @@ def genC : SCmd → List Insn
   | .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 512)]
   | .storeB ws e v =>
     genE e 0 ++ [.andi 8 8 (Int.ofNat (8 * ws.length - 1)), .add 8 8 7] ++ genE v 1 ++ [.sb 9 8 (Int.ofNat (8 * ws.headD 0))]
-  | .emitB ws =>
-    [.addi 10 0 (Int.ofNat 1), .addi 11 7 (Int.ofNat (8 * ws.headD 0)), .addi 12 0 (Int.ofNat (8 * ws.length)), .addi 17 0 (Int.ofNat 64), .ecall]
+  | .emitB k ws =>
+    [.addi 10 0 (Int.ofNat (fdOf k)), .addi 11 7 (Int.ofNat (8 * ws.headD 0)), .addi 12 0 (Int.ofNat (8 * ws.length)), .addi 17 0 (Int.ofNat 64), .ecall]
 
 /-- A byte array's length, in words, for which the mask `8 * len - 1` is the index modulo its bytes. -/
 def maskOK (len : Nat) : Bool := len == 1 || len == 2 || len == 4 || len == 8
@@ -201,8 +211,8 @@ def okC : SCmd → Bool
   | .store e v => okE e 0 && okE v 1
   | .storeB ws e v => okE e 0 && okE v 1 && decide (ws = List.range' (ws.headD 0) ws.length) && maskOK ws.length &&
       decide (ws.headD 0 + ws.length ≤ 64)
-  | .emitB ws => decide (ws = List.range' (ws.headD 0) ws.length) && decide (0 < ws.length) && decide (ws.length ≤ 8) &&
-      decide (ws.headD 0 + ws.length ≤ 64)
+  | .emitB k ws => decide (ws = List.range' (ws.headD 0) ws.length) && decide (0 < ws.length) && decide (ws.length ≤ 8) &&
+      decide (ws.headD 0 + ws.length ≤ 64) && sinkOk k
 
 theorem genIdx_length (e : SExpr) : (genIdx e).length = sE e + 5 := by
   simp only [genIdx, List.length_append, genE_length, List.length_cons, List.length_nil]
@@ -222,7 +232,7 @@ theorem genC_length : ∀ c : SCmd, (genC c).length = sC c
   | .loadB x ws e => by simp only [genC, sC, List.length_append, genE_length, List.length_cons, List.length_nil]
   | .store e v => by simp only [genC, sC, List.length_append, genIdx_length, genE_length]; rfl
   | .storeB ws e v => by simp only [genC, sC, List.length_append, genE_length, List.length_cons, List.length_nil]
-  | .emitB ws => rfl
+  | .emitB k ws => rfl
 
 theorem genIdx_good (e : SExpr) (h : okE e 0 = true) : ∀ i ∈ genIdx e, Good i := by
   intro i hi
@@ -330,9 +340,10 @@ theorem genC_good : ∀ c : SCmd, okC c = true → ∀ i ∈ genC c, Good i
     · subst hi; exact Slice.Lower.good_add (by omega) (by omega) (by omega)
     · exact genE_good v 1 hv i hi
     · subst hi; exact Slice.Lower.good_sb (by omega) (by omega) (by omega)
-  | .emitB ws, h, i, hi => by
+  | .emitB k ws, h, i, hi => by
     simp only [okC, Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨⟨⟨_, _⟩, hl⟩, hb⟩ := h
+    obtain ⟨⟨⟨⟨_, _⟩, hl⟩, hb⟩, _⟩ := h
+    have := fdOf_le k
     simp only [genC, List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with hi | hi | hi | hi | hi
     all_goals subst hi
@@ -997,12 +1008,13 @@ theorem get_upd_other (mm : Mach) (q r : Nat) (v : W64) {y : Nat} (hr : r ≠ 0)
 theorem addi0 (k : Nat) (hk : k < 2048) : W64.ofNat (addImm (W64.ofNat 0) (Int.ofNat k)) = W64.ofNat k := by
   rw [addImm_val _ _ (by rw [ofNat_val (by omega)]; omega), ofNat_val (by omega), Nat.zero_add]
 
-/-- **`emitB`**: `a0 := 1`, `a1 := ` the first slot's address, `a2 := ` the bytes, `a7 := 64`, and the `ecall`, which emits them. -/
-theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots} {b len : Nat}
-    (hl0 : 0 < len) (hl : len ≤ 8) (hb : b + len ≤ 64) (hinv : Inv m t) (hat : At C m.pc (genC (.emitB (List.range' b len)))) :
+/-- **`emitB k`**: `a0 := fdOf k`, `a1 := ` the first slot's address, `a2 := ` the bytes, `a7 := 64`, and the `ecall`, which emits
+    them to `k`. -/
+theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots} {k : String} {b len : Nat}
+    (hk : sinkOk k = true) (hl0 : 0 < len) (hl : len ≤ 8) (hb : b + len ≤ 64) (hinv : Inv m t) (hat : At C m.pc (genC (.emitB k (List.range' b len)))) :
     ∃ m', ExecE C en [(m.pc, []), (m.pc + 4, []), (m.pc + 8, []), (m.pc + 12, []),
         (m.pc + 16, (List.range (8 * len)).map fun i => .addr (Int.ofNat (dataBase + 8 * b + i)))]
-        [.emit "out" (Slots.outBytesS t (List.range' b len))] m m' ∧
+        [.emit k (Slots.outBytesS t (List.range' b len))] m m' ∧
       m'.pc = m.pc + 20 ∧ Inv m' t := by
   have hlen' : (List.range' b len).length = len := List.length_range'
   have hhead : (List.range' b len).headD 0 = b := by
@@ -1011,10 +1023,11 @@ theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
   simp only [genC, hlen', hhead] at hat
   have hdb : dataBase = 0x20000 := rfl
   have h7 : m.get 7 = W64.ofNat dataBase := hinv.1
-  -- a0 := 1
-  let m₁ : Mach := { m with pc := m.pc + 4, x := m.set 10 (W64.ofNat (addImm (m.get 0) (Int.ofNat 1))) }
+  have hfd := fdOf_le k
+  -- a0 := fdOf k
+  let m₁ : Mach := { m with pc := m.pc + 4, x := m.set 10 (W64.ofNat (addImm (m.get 0) (Int.ofNat (fdOf k)))) }
   have s₁ : Slice.Rv.step C en m = .next [] m₁ := step_addi (At.get hat (j := 0) (by simp) rfl (by omega))
-  have r₁10 : m₁.get 10 = W64.ofNat 1 := by rw [get_upd_same _ _ _ _ (by omega), get_zero, addi0 1 (by omega)]
+  have r₁10 : m₁.get 10 = W64.ofNat (fdOf k) := by rw [get_upd_same _ _ _ _ (by omega), get_zero, addi0 _ (by omega)]
   have r₁7 : m₁.get 7 = W64.ofNat dataBase := by rw [get_upd_other _ _ _ _ (by omega) (by omega), h7]
   -- a1 := x7 + 8b
   let m₂ : Mach := { m₁ with pc := m₁.pc + 4, x := m₁.set 11 (W64.ofNat (addImm (m₁.get 7) (Int.ofNat (8 * b)))) }
@@ -1023,20 +1036,20 @@ theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
   have r₂11 : (m₂.get 11).val = dataBase + 8 * b := by
     rw [get_upd_same _ _ _ _ (by omega), r₁7, addImm_val (W64.ofNat dataBase) (8 * b) (by rw [hdv, hdb]; omega), hdv,
       ofNat_val (by rw [hdb]; omega)]
-  have r₂10 : m₂.get 10 = W64.ofNat 1 := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₁10]
+  have r₂10 : m₂.get 10 = W64.ofNat (fdOf k) := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₁10]
   -- a2 := 8 len
   let m₃ : Mach := { m₂ with pc := m₂.pc + 4, x := m₂.set 12 (W64.ofNat (addImm (m₂.get 0) (Int.ofNat (8 * len)))) }
   have s₃ : Slice.Rv.step C en m₂ = .next [] m₃ := step_addi (At.get hat (j := 2) (by simp) rfl (by simp only [m₂, m₁]))
   have r₃12 : m₃.get 12 = W64.ofNat (8 * len) := by rw [get_upd_same _ _ _ _ (by omega), get_zero, addi0 _ (by omega)]
   have r₃11 : (m₃.get 11).val = dataBase + 8 * b := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₂11]
-  have r₃10 : m₃.get 10 = W64.ofNat 1 := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₂10]
+  have r₃10 : m₃.get 10 = W64.ofNat (fdOf k) := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₂10]
   -- a7 := 64
   let m₄ : Mach := { m₃ with pc := m₃.pc + 4, x := m₃.set 17 (W64.ofNat (addImm (m₃.get 0) (Int.ofNat 64))) }
   have s₄ : Slice.Rv.step C en m₃ = .next [] m₄ := step_addi (At.get hat (j := 3) (by simp) rfl (by simp only [m₃, m₂, m₁]))
   have g17 : m₄.get 17 = sysWrite := by rw [get_upd_same _ _ _ _ (by omega), get_zero, addi0 64 (by omega)]; rfl
   have g12 : m₄.get 12 = W64.ofNat (8 * len) := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₃12]
   have g11 : (m₄.get 11).val = dataBase + 8 * b := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₃11]
-  have g10 : m₄.get 10 = W64.ofNat 1 := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₃10]
+  have g10 : m₄.get 10 = W64.ofNat (fdOf k) := by rw [get_upd_other _ _ _ _ (by omega) (by omega), r₃10]
   have g7 : m₄.get 7 = W64.ofNat dataBase := by
     rw [get_upd_other _ _ _ _ (by omega) (by omega), get_upd_other _ _ _ _ (by omega) (by omega),
       get_upd_other _ _ _ _ (by omega) (by omega), r₁7]
@@ -1069,12 +1082,16 @@ theorem exec_emitB {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
   have hcond : (m₄.get 12).val ≤ dataSize ∧
       (((List.range (m₄.get 12).val).map fun i => ((m₄.get 11).val + i) % 2 ^ 64).all (canRead C en)) = true :=
     ⟨hsz, hall⟩
-  have g10v : (m₄.get 10).val = 1 := by rw [g10]; rfl
+  have g10v : (m₄.get 10).val = fdOf k := by rw [g10, ofNat_val (by omega)]
+  have hwr : ∀ bs, Slice.Rv.writeEv (fdOf k) bs = some (.emit k bs) := by
+    intro bs
+    have hs : Slice.Rv.sinkOf (fdOf k) = some k := by simpa [sinkOk] using hk
+    simp only [Slice.Rv.writeEv, hs]
   let m₅ : Mach := { m₄ with pc := m₄.pc + 4, x := m₄.set 10 (m₄.get 12) }
-  have s₅ : Slice.Rv.step C en m₄ = .out (.emit "out" (Slots.outBytesS t (List.range' b len)))
+  have s₅ : Slice.Rv.step C en m₄ = .out (.emit k (Slots.outBytesS t (List.range' b len)))
       ((List.range (8 * len)).map fun i => .addr (Int.ofNat (dataBase + 8 * b + i))) m₅ := by
     simp only [Slice.Rv.step, hf, hd, hne, g17, ↓reduceIte, sysWriteStep]
-    rw [if_pos hcond, g10v, has, List.map_map, List.map_map, ← out_bytes hinv hb, mem₄]
+    rw [if_pos hcond, g10v, hwr, has, List.map_map, List.map_map, ← out_bytes hinv hb, mem₄]
     rfl
   have hinv₅ : Inv m₅ t := Inv.mono_mem hinv (by rw [get_upd_other _ _ _ _ (by omega) (by omega), g7, h7]) rfl
   refine ⟨m₅, ?_, by simp only [m₅, p₄], hinv₅⟩

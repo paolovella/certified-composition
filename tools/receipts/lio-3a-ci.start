@@ -1,0 +1,4 @@
+started: 2026-12-19T22:07:06+00:00
+head: a9d9e0a
+command: bash tools/ci.sh
+log: tools/receipts/lio-3a-ci.log

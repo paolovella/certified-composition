@@ -46,7 +46,7 @@ def rest : List Cmd :=
      .assign "x" (.bin .or (.bin .and (.shl (.var "rot#x") 8) M32) (.shr (.var "rot#x") 24))]),
    .assign "put8#w" (.var "x"),
    .storeB ["o#0"] (lit 7) (.bin .and (.var "put8#w") (lit 255)),
-   .emitB ["o#0"]]
+   .emitB "out" ["o#0"]]
 
 /-- **`mini` with `p == NULL`**: the `if`'s first branch. `p` has no words, so it is not an input. -/
 def miniNull : Prog where

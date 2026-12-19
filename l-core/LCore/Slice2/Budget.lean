@@ -221,7 +221,7 @@ theorem push_app : ∀ (c : Cmd) (p : List Nat) (k : List Frame), push c p k = p
     simp only [push]
     rw [push_app b _ k, push_app a _ (push b (p ++ [1]) [] ++ k), push_app a _ (push b (p ++ [1]) []), List.append_assoc]
   | .skip, _, _ | .assign _ _, _, _ | .ite _ _ _, _, _ | .loop _ _, _, _ | .load _ _, _, _ | .loadB _ _ _, _, _
-  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _, _, _ => rfl
+  | .store _ _, _, _ | .storeB _ _ _, _, _ | .emitB _ _, _, _ => rfl
 
 theorem push_plain_frames {cs S : List String} : ∀ (c : Cmd) (p : List Nat), plainC cs S c = true → ∀ f ∈ push c p [], IsPlain cs S f.1
   | .seq a b, p, h, f, hf => by
@@ -233,7 +233,7 @@ theorem push_plain_frames {cs S : List String} : ∀ (c : Cmd) (p : List Nat), p
     · exact push_plain_frames b _ hb f hf
   | .skip, _, h, f, hf | .assign _ _, _, h, f, hf | .ite _ _ _, _, h, f, hf | .loop _ _, _, h, f, hf
   | .load _ _, _, h, f, hf | .loadB _ _ _, _, h, f, hf | .store _ _, _, h, f, hf | .storeB _ _ _, _, h, f, hf
-  | .emitB _, _, h, f, hf => by
+  | .emitB _ _, _, h, f, hf => by
     simp only [push, List.mem_singleton] at hf
     subst hf
     exact h
@@ -251,7 +251,7 @@ theorem pot_push_plain {cs S : List String} : ∀ (c : Cmd) (p : List Nat) (k : 
     simp only [push, pot, hx, Bool.false_eq_true, ↓reduceIte, costOf]
   | .loop e b, _, _, _, h => by simp [plain_loop] at h
   | .skip, _, _, _, _ | .ite _ _ _, _, _, _, _ | .load _ _, _, _, _, _ | .loadB _ _ _, _, _, _, _ | .store _ _, _, _, _, _
-  | .storeB _ _ _, _, _, _, _ | .emitB _, _, _, _, _ => rfl
+  | .storeB _ _ _, _, _, _, _ | .emitB _ _, _, _, _, _ => rfl
 
 /-! ## The potential reads only the counters and the inputs -/
 
@@ -286,7 +286,7 @@ theorem pot_agree {cs S : List String} : ∀ (k : List Frame) (s s' : Store), (�
       · cases hy
         simp only [pot]
         rw [h x (Or.inl hx), pot_agree k _ _ hk' h]
-    | skip | seq _ _ | ite _ _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ =>
+    | skip | seq _ _ | ite _ _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ _ =>
       simp only [pot]
       rw [pot_agree k _ _ hk' h]
 
@@ -331,7 +331,7 @@ theorem pot_mono {cs S : List String} (hD : ∀ y, cs.contains y = true → S.co
           · subst hxc; rw [upd_same]; exact Nat.mul_le_mul_right _ hv
           · rw [upd_other s v hxc]; exact Nat.le_refl _
         omega
-    | skip | seq _ _ | ite _ _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ =>
+    | skip | seq _ _ | ite _ _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ _ =>
       simp only [pot]
       have := pot_mono hD hc k s v hk hv
       omega
@@ -403,7 +403,7 @@ theorem step_plain (IH : ∀ k s a, Ok cs S k → (run ret m k s a).cost ≤ pot
     have := IH k (storeAt s ns (bidx ns (eval e s)) (eval v s)) a hk
     rw [pot_agree k _ s hall (agree_storeAt s hx _ _)] at this
     simp only [run, tick_cost, pot, costOf]; omega
-  | emitB ns => have := IH k s a hk; simp only [run, etick, tick, pot, costOf]; omega
+  | emitB o ns => have := IH k s a hk; simp only [run, etick, tick, pot, costOf]; omega
   | seq c₁ c₂ =>
     obtain ⟨h1, h2⟩ := plain_seq hc
     have := IH (push c₁ (p ++ [0]) (push c₂ (p ++ [1]) k)) s a (ok_push_plain (p ++ [0]) h1 (ok_push_plain (p ++ [1]) h2 hk))
@@ -521,12 +521,12 @@ theorem topC_frames {cs S : List String} : ∀ (c : Cmd) (q : List Nat), topC cs
       exact Or.inr (Or.inr ⟨y, B, d, rfl, hx, hd, hB⟩)
     | .lit _, _, h | .add _ _, _, h => simp [topC, plainC, loopFree] at h
     | .var _, .skip, h | .var _, .assign _ _, h | .var _, .ite _ _ _, h | .var _, .loop _ _, h | .var _, .load _ _, h
-    | .var _, .store _ _, h | .var _, .loadB _ _ _, h | .var _, .storeB _ _ _, h | .var _, .emitB _, h => simp [topC, plainC, loopFree] at h
+    | .var _, .store _ _, h | .var _, .loadB _ _ _, h | .var _, .storeB _ _ _, h | .var _, .emitB _ _, h => simp [topC, plainC, loopFree] at h
     | .var _, .seq _ .skip, h | .var _, .seq _ (.seq _ _), h | .var _, .seq _ (.ite _ _ _), h | .var _, .seq _ (.loop _ _), h
     | .var _, .seq _ (.load _ _), h | .var _, .seq _ (.store _ _), h | .var _, .seq _ (.loadB _ _ _), h
-    | .var _, .seq _ (.storeB _ _ _), h | .var _, .seq _ (.emitB _), h =>
+    | .var _, .seq _ (.storeB _ _ _), h | .var _, .seq _ (.emitB _ _), h =>
       simp [topC, plainC, loopFree] at h
-  | skip | ite _ _ _ _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ =>
+  | skip | ite _ _ _ _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ | emitB _ _ =>
     intro q h f hf
     simp only [push, List.mem_singleton] at hf; subst hf
     exact Or.inl h

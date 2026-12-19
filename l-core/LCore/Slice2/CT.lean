@@ -56,7 +56,7 @@ theorem run_view_ret (ret ret' : Expr) : ∀ (n : Nat) (k : List Frame) (s : Sto
       obtain ⟨c, q⟩ := f
       cases c with
       | skip | assign _ _ | load _ _ | loadB _ _ _ | store _ _ | storeB _ _ _ => simp only [run, tick_view, ih]
-      | emitB ns => simp only [run]; exact etick_view_congr _ _ _ (ih _ _ _)
+      | emitB o ns => simp only [run]; exact etick_view_congr _ _ _ (ih _ _ _)
       | seq c₁ c₂ => exact ih _ _ _
       | ite e c₁ c₂ => simp only [run]; split <;> simp only [tick_view, ih]
       | loop e b => simp only [run]; split <;> simp only [tick_view, ih]

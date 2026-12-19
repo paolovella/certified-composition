@@ -2,8 +2,10 @@
 """RC-02 step 3: compiled outputs under QEMU, against the model.
 
 For `put1` (one byte stored, then the word written) and `addOne` (16 bytes each plus one, then written), on several inputs: the image the
-model compiles is run under qemu-riscv64, and its stdout and exit status must equal the model's emitted bytes and result. Vacuity: a harness
-that flips one byte of the model's expected output is seen to disagree, and the outputs differ between inputs.
+model compiles is run under qemu-riscv64, and its stdout and exit status must equal the model's emitted bytes and result. L-IO: `sinks`
+writes to each sink, and the run's stderr and descriptors 4 and 5, opened on files, must equal the model's `log`, `sql` and `fs` bytes; every
+run's other sinks must be empty, as the model's are. Vacuity: a harness that flips one byte of the model's expected output is seen to
+disagree, the outputs differ between inputs, and `sinks` writes bytes to all four.
 
 Usage, from l-core/: python3 test/out_diff.py <scratch directory>
 """
@@ -17,7 +19,8 @@ from image2_diff import elf  # noqa: E402
 
 CASES = [("put1", 0x1122334455667788, 0), ("put1", 0, 0), ("put1", 2 ** 64 - 1, 0),
          ("addOne", 0, 0), ("addOne", 0x0102030405060708, 0xfffefdfcfbfaf9f8), ("addOne", 2 ** 64 - 1, 2 ** 64 - 1),
-         ("addOne", 0x00ff00ff00ff00ff, 0x7f807f807f807f80)]
+         ("addOne", 0x00ff00ff00ff00ff, 0x7f807f807f807f80),
+         ("sinks", 0x0807060504030201, 0x1817161514131211), ("sinks", 0, 2 ** 64 - 1)]
 
 
 def main():
@@ -35,8 +38,8 @@ def main():
             preds.append(cur)
         elif t[0] == "IMG":
             cur["img"] = bytes(int(v) for v in t[1:])
-        elif t[0] == "OUT":
-            cur["out"] = bytes(int(v) for v in t[1:])
+        elif t[0] in ("OUT", "LOG", "SQL", "FS"):
+            cur[t[0].lower()] = bytes(int(v) for v in t[1:])
         elif t[0] == "RET":
             cur["ret"], cur["outcome"] = int(t[1]), t[2]
     bad = 0
@@ -46,8 +49,17 @@ def main():
         with open(p, "wb") as f:
             f.write(elf(c["img"], struct.pack("<QQ", c["a"], c["b"])))
         os.chmod(p, 0o700)
-        r = subprocess.run(["qemu-riscv64", p], capture_output=True, timeout=60)
-        ok = c["outcome"].endswith("done") and r.stdout == c["out"] and r.returncode == c["ret"] % 256
+        q4, q5 = f"{d}/o{k}.fd4", f"{d}/o{k}.fd5"
+        r = subprocess.run(["bash", "-c", 'exec "$@" 4>"$Q4" 5>"$Q5"', "_", "qemu-riscv64", p], capture_output=True, timeout=60,
+                           env={**os.environ, "Q4": q4, "Q5": q5})
+        sql, fs = open(q4, "rb").read(), open(q5, "rb").read()
+        ok = (c["outcome"].endswith("done") and r.stdout == c["out"] and r.returncode == c["ret"] % 256 and r.stderr == c["log"]
+              and sql == c["sql"] and fs == c["fs"])
+        if c["name"] == "sinks":
+            full = all(len(c[s]) > 0 for s in ("out", "log", "sql", "fs"))
+            print(f"{'ok  ' if full else 'FAIL'} vacuity: sinks writes to all four sinks")
+            bad += not full
+            print(f"     log {r.stderr.hex()} model {c['log'].hex()}; sql {sql.hex()} model {c['sql'].hex()}; fs {fs.hex()} model {c['fs'].hex()}")
         bad += not ok
         outs.add((c["name"], c["out"]))
         print(f"{'ok  ' if ok else 'FAIL'} {c['name']:7} {c['a']:#018x} {c['b']:#018x}: stdout {r.stdout.hex()} model {c['out'].hex()}, "

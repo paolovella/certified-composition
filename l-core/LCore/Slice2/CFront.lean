@@ -629,7 +629,7 @@ def readD (src : List Nat) (entry : List Nat) (len : Nat) (defs : List (List Nat
     if F.inline || !F.isVoid || !(len == 8 || len == 16 || len == 32 || len == 64) then none
     else (bindD len defs F.params).bind fun env => (rdSD env F.body).map fun cs =>
       { inputs := (F.params.filter isArr).flatMap (fun p => words p.2 len),
-        body := seqAll (cs ++ (F.params.filter (·.1 == .wptr)).map (fun p => .emitB (words p.2 len))),
+        body := seqAll (cs ++ (F.params.filter (·.1 == .wptr)).map (fun p => .emitB "out" (words p.2 len))),
         ret := lit 0 }
 
 def kAdd := kw ['s','o','d','i','u','m','_','a','d','d']

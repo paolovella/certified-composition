@@ -500,7 +500,7 @@ def inWords : Env → List String
 /-- Each array the entry may write, emitted. -/
 def outCmds : Env → List Cmd
   | [] => []
-  | (_, .win base len _ _ true) :: e => .emitB (words base len) :: outCmds e
+  | (_, .win base len _ _ true) :: e => .emitB "out" (words base len) :: outCmds e
   | _ :: e => outCmds e
 
 /-- The tokens' functions and an entry, with a statement for each of its pointers, to an L program. The body must end `return 0;`. -/

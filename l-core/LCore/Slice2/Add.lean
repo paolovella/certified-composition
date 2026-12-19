@@ -30,7 +30,7 @@ def sodiumAdd : Prog where
             (.seq (.assign "c" (.add (.var "c") (.add (.var "ta") (.var "tb"))))
               (.seq (.storeB aW (.var "i") (.bin .and (.var "c") (lit 255)))
                 (.assign "c" (.shr (.var "c") 8))))))))
-      (.emitB aW))
+      (.emitB "out" aW))
   ret := lit 0
 
 /-- **The program certified is the one read from the C text.** -/

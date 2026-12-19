@@ -93,7 +93,7 @@ def leaky : Prog :=
             (.seq (.assign "c" (.add (.var "c") (.add (.var "ta") (.var "tb"))))
               (.seq (.storeB aW (.var "i") (.bin .and (.var "c") (lit 255)))
                 (.seq (.assign "c" (.shr (.var "c") 8)) (.ite (.var "c") (.assign "z" (lit 1)) .skip))))))))
-      (.emitB aW)) }
+      (.emitB "out" aW)) }
 
 /-- **Refused by `ctOutCheck`**, though it compiles. -/
 theorem leaky_refused : CT.ctOutCheck sec8 leaky = false ∧ Slots.fits leaky = true ∧ okP (compile leaky) = true := by decide

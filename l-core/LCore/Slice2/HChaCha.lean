@@ -81,7 +81,7 @@ def rounds : Cmd :=
 /-- The first and the last four words, to `out`: lines 62 to 69. Then `out` is written out. -/
 def stores : List Cmd :=
   store outW 0 "x0" ++ store outW 4 "x1" ++ store outW 8 "x2" ++ store outW 12 "x3" ++ store outW 16 "x12" ++ store outW 20 "x13" ++
-  store outW 24 "x14" ++ store outW 28 "x15" ++ [.emitB outW]
+  store outW 24 "x14" ++ store outW 28 "x15" ++ [.emitB "out" outW]
 
 /-- **`crypto_core_hchacha20` with `c == NULL`, in L**: the four constants of "expand 32-byte k", twelve loads, the rounds and eight
     stores. The inputs are the words of `out`, `in` and `k`, in parameter order. -/

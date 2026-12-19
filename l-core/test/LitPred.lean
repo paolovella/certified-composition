@@ -8,7 +8,7 @@ open LCore LCore.Slice.Rv LCore.Slice2.Lower LCore.Slice2.Slots
 open LCore.Slice (W64)
 
 def litProg (c : Nat) : LCore.Slice2.Prog :=
-  { inputs := ["x0"], body := .seq (.assign "x0" (.lit (W64.ofNat c))) (.emitB ["x0"]), ret := .lit (W64.ofNat 0) }
+  { inputs := ["x0"], body := .seq (.assign "x0" (.lit (W64.ofNat c))) (.emitB "out" ["x0"]), ret := .lit (W64.ofNat 0) }
 
 def main (args : List String) : IO Unit := do
   let dir := args.headD "."

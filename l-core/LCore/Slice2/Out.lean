@@ -1,6 +1,7 @@
 /-
-  RC-02 step 3: output arrays. `storeB names e v` writes `v`'s low byte into byte `e` of the input words `names`, and `emitB names` emits their
-  bytes as `.emit "out"`, one step, in the middle of a run. On the machine `storeB` is one `sb` and `emitB` is one `write(1, buf, len)`.
+  RC-02 step 3: output arrays. `storeB names e v` writes `v`'s low byte into byte `e` of the input words `names`, and `emitB "out" names` emits
+  their bytes as `.emit "out"`, one step, in the middle of a run. On the machine `storeB` is one `sb` and `emitB` is one `write(1, buf, len)`.
+  L-IO gave `emitB` its sink; the other sinks are in `Sinks.lean`.
 
   The witnesses here are small on purpose: route 2's six kernels check every kernel-evaluated proof again (`backlog/RC-02.md`).
 -/
@@ -20,7 +21,7 @@ set_option maxRecDepth 100000
 /-- `x0[1] = 0x41; write(x0)`, returning 0. -/
 def put1 : Prog where
   inputs := ["x0"]
-  body := .seq (.storeB ["x0"] (lit 1) (lit 0x41)) (.emitB ["x0"])
+  body := .seq (.storeB ["x0"] (lit 1) (lit 0x41)) (.emitB "out" ["x0"])
   ret := lit 0
 
 /-- The word `0x1122334455667788`'s bytes, little-endian, with byte 1 replaced by `0x41`. -/
@@ -61,7 +62,7 @@ theorem emit_rules :
 
 def storeSecret (store : Bool) : Prog where
   inputs := ["x0", "y0"]
-  body := .seq (if store then .storeB ["y0"] (lit 0) (.var "x0") else .skip) (.emitB ["y0"])
+  body := .seq (if store then .storeB ["y0"] (lit 0) (.var "x0") else .skip) (.emitB "out" ["y0"])
   ret := lit 0
 
 /-- **A secret byte stored makes the array secret**: `y0` is public until `x0`'s byte is stored in it, and then emitting it is refused. -/
@@ -79,9 +80,9 @@ theorem out_layout_rules :
     okP (compile { inputs := ["x0", "x1"], body := .storeB ["x1", "x0"] (lit 0) (lit 0), ret := lit 0 }) = false ∧
     okP (compile { inputs := ["x0", "x1", "x2"], body := .storeB ["x0", "x1", "x2"] (lit 0) (lit 0), ret := lit 0 }) = false ∧
     okP (compile { inputs := ["x0", "x1"], body := .storeB ["x0", "x1"] (lit 0) (lit 0), ret := lit 0 }) = true ∧
-    okP (compile { inputs := ["x0", "x1"], body := .emitB ["x1", "x0"], ret := lit 0 }) = false ∧
-    okP (compile { inputs := ["x0"], body := .emitB [], ret := lit 0 }) = false ∧
-    okP (compile { inputs := ["x0", "x1"], body := .emitB ["x0", "x1"], ret := lit 0 }) = true := by
+    okP (compile { inputs := ["x0", "x1"], body := .emitB "out" ["x1", "x0"], ret := lit 0 }) = false ∧
+    okP (compile { inputs := ["x0"], body := .emitB "out" [], ret := lit 0 }) = false ∧
+    okP (compile { inputs := ["x0", "x1"], body := .emitB "out" ["x0", "x1"], ret := lit 0 }) = true := by
   decide
 
 end LCore.Slice2.Out

@@ -64,6 +64,9 @@ Today `sysWriteStep` (`Slice/Rv.lean`) accepts descriptor 1 only and produces `E
     PLAN-2026-11 §7 makes an edit to it the standard pattern for an item, as RC-02 and W32-01 did. This item follows PLAN-2026-11. Nothing merges
     without the user while `AUTONOMY` is `off`.
   - **Lowering mutants** (receipt `lio-step2-lowmut`): running when this entry was committed; the result is the next entry.
+- 2026-12-19, **step 2's lowering mutants: 80 of 86 run, all killed, then cut off.** The container restarted at 21:40 and the job ended on
+  `signal TERM` (its end receipt says so). The six not run are covered by step 3a's run of the whole list, 93 mutants, on the 3a tree,
+  which changes the same lowering.
 - 2026-12-19, **step 3's plan, in two parts** (written before its code).
   - **3a, sinks.** `emitB` gains its sink: `emitB k names`, `k` one of `out`, `log`, `sql` and `fs`, in `Source`, `Slots`, `Lower` and
     every proof that matches on it. The lowering is the same five instructions with `a0 := fdOf k`. The checker refuses any other `k`.
@@ -72,3 +75,30 @@ Today `sysWriteStep` (`Slice/Rv.lean`) accepts descriptor 1 only and produces `E
   - **3b, the monitor.** `check r`, `read r` and `release r` lower to constant stores of the record into reserved slots past the program's
     variables, then one `write(3, …, 1 + |r|)`. That needs `emitB`'s length in bytes rather than words, and a proof that the reserved slots
     are outside `Rel`. Mutants: a wrong kind byte, a record one byte short, a reserved slot that overlaps a variable.
+- 2026-12-19, **3b's plan changed before its code: a scratch record, not reserved slots.** `Lower.Inv` constrains slots 0 to 255 only, the
+  first 2048 bytes of the 4096-byte data region. The record goes past them, at `dataBase + 2048`: `addi x9, x7, 2047`, then per byte
+  `addi x8, x0, b` and `sb x8, (1 + i)(x9)`, then the five-instruction `write(3, x9 + 1, 1 + |r|)`. No slot is touched, so `Rel` and the
+  slot allocation stay as they are, and `Inv` holds by `load8` of a slot address being blind to a byte store past slot 255.
+  - Source and slots: one command `mon kind r`, `kind` one of `check`, `read`, `release`, emitting `.check r`, `.read r` or `.release r`
+    and leaking nothing at the source. The lowering's check refuses a name `Slice.Rv.nameOk` refuses.
+  - Mutants: a wrong kind byte, a record one byte short, the record written over slot 255, the name check dropped, `read` emitted as
+    `check` at the source.
+- 2026-12-19, **step 3a done: named sinks.**
+  - `emitB k names` in `Source`, `Slots`, `Lower` and `Chunk`: `.emit k`, lowered with `a0 := fdOf k` (`out` 1, `log` 2, `sql` 4, `fs` 5).
+    The lowering's `okC` refuses a sink unless `Slice.Rv.sinkOf (fdOf k) = some k` (`sinkOk`). `exec_emitB` takes that as a hypothesis and
+    reads the event back through `writeEv`. Every existing program is `emitB "out"`; the literal images build unchanged (`lake build`, 46 jobs).
+  - **A decision in `CTOut`**: `eraseC` erases `emitB "out"` only. An output to `log`, `sql` or `fs` stays, and `ctCheck` judges it, so
+    a secret written there is refused. `noOut` hides `out` and the result, as before, and nothing else.
+  - **Witnesses** (`Slice2/Sinks.lean`): `sinks_src` and `sinks_on_machine`, one output to each sink in order, by `decide` and
+    `decide +kernel`; `sink_rules`, the four sinks accepted and `err`, `OUT`, the empty name and `monitor` refused; `ctOut_only_out`. A
+    planted wrong byte breaks both run theorems. lean4lean accepts the module's export (388 MB) in 148 s under a 6 GB cap.
+  - **QEMU** (receipt `lio-3a-outdiff`): `out_diff.py` now opens descriptors 4 and 5 on files and compares stderr, `sql` and `fs` with the
+    model's sinks on every run. 9 runs, 0 failed, two of them `sinks`, with a vacuity line that each writes to all four.
+  - **Mutants**: lowering, 93 of 93 killed (receipt `lio-3a-lowmut`, 1532 s), 7 new: every sink to stderr, `log` to descriptor 1, `sql` to
+    5, `fs` to the monitor, every name a sink, a name a sink if it has a descriptor, the frame or the source emitting every output as `out`.
+    `ctOutCheck`, 5 of 5 (`lio-3a-ctoutmut`), one new: `eraseC` erases every sink. The source checker, 26 of 26 (`lio-3a-slice2mut`).
+    The anchors of `cfront_mut.py` and `slice2_mut.py` moved with the constructor; each still occurs once.
+  - `tools/axioms.expected` regenerated: 24 new declarations (step 2's and 3a's), no footprint changed. It is a Ring 0 file, regenerated
+    by `tools/axioms.sh`; the user's key merges it with the rest.
+  - **CI** (receipt `lio-3a-ci`, 1369 s): exit 0, every step that ran passed; route 2's six kernels accept the export in 411 s. Verus is
+    absent on this host, a reported status.

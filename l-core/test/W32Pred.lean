@@ -23,7 +23,7 @@ def mask (raw : Bool) (e : Expr) : Expr := if raw then e else .bin .and e m32
 /-- `ROTL32(x, k)` = `(x << k) | (x >> (32 - k))`, with `<<` masked. -/
 def rotl (raw : Bool) (e : Expr) (k : Nat) : Expr := .bin .or (mask raw (.shl e k)) (.shr e (32 - k))
 
-def out4 : LCore.Slice2.Cmd := .emitB ["x0", "x1", "x2", "x3"]
+def out4 : LCore.Slice2.Cmd := .emitB "out" ["x0", "x1", "x2", "x3"]
 
 def prog4 (body : LCore.Slice2.Cmd) : LCore.Slice2.Prog :=
   { inputs := ["x0", "x1", "x2", "x3"], body := .seq body out4, ret := lit 0 }

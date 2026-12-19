@@ -44,9 +44,17 @@ M = [
  ("storeB stores the address, not the value", LOW, ".sb 9 8 (Int.ofNat (8 * ws.headD 0))]", ".sb 8 8 (Int.ofNat (8 * ws.headD 0))]"),
  ("emitB writes one word short", LOW, ".addi 12 0 (Int.ofNat (8 * ws.length))", ".addi 12 0 (Int.ofNat (8 * ws.length - 8))"),
  ("emitB writes from the next word", LOW, ".addi 11 7 (Int.ofNat (8 * ws.headD 0))", ".addi 11 7 (Int.ofNat (8 * ws.headD 0 + 8))"),
- ("emitB writes to stderr", LOW, "[.addi 10 0 (Int.ofNat 1), .addi 11 7", "[.addi 10 0 (Int.ofNat 2), .addi 11 7"),
+ ("emitB writes every sink to stderr", LOW, "[.addi 10 0 (Int.ofNat (fdOf k)), .addi 11 7", "[.addi 10 0 (Int.ofNat 2), .addi 11 7"),
  ("an output's addresses do not show", CHK, "(pc + 16, (List.range (8 * ws.length)).map fun i => .addr (Int.ofNat (dataBase + 8 * ws.headD 0 + i)))]", "(pc + 16, [])]"),
- ("an output emits nothing on the machine", CHK, "| .emitB ws => [.emit \"out\" (Slots.outBytesS t ws)]", "| .emitB ws => []"),
+ ("an output emits nothing on the machine", CHK, "| .emitB o ws => [.emit o (Slots.outBytesS t ws)]", "| .emitB o ws => []"),
+ # L-IO step 3a: named sinks (Slice2/Sinks.lean)
+ ("the frame emits every output as out", CHK, "| .emitB o ws => [.emit o (Slots.outBytesS t ws)]", "| .emitB o ws => [.emit \"out\" (Slots.outBytesS t ws)]"),
+ ("log is lowered to descriptor 1", LOW, "else if k = \"log\" then 2 else", "else if k = \"log\" then 1 else"),
+ ("sql is lowered to fs's descriptor", LOW, "else if k = \"sql\" then 4 else", "else if k = \"sql\" then 5 else"),
+ ("fs is lowered to the monitor", LOW, "else if k = \"fs\" then 5 else", "else if k = \"fs\" then 3 else"),
+ ("the source emits every output as out", S2S, "| .emitB o ns => etick (.emit o (outBytes s ns))", "| .emitB o ns => etick (.emit \"out\" (outBytes s ns))"),
+ ("every name is a sink", LOW, "def sinkOk (k : String) : Bool := Slice.Rv.sinkOf (fdOf k) == some k", "def sinkOk (k : String) : Bool := true"),
+ ("a name is a sink if it has a descriptor", LOW, "def sinkOk (k : String) : Bool := Slice.Rv.sinkOf (fdOf k) == some k", "def sinkOk (k : String) : Bool := fdOf k != 0"),
  ("load reads the wrong word", LOW, "| .load x e => genIdx e ++ [.ld 8 8 (Int.ofNat 512), .sd 8 7", "| .load x e => genIdx e ++ [.ld 8 8 (Int.ofNat 504), .sd 8 7"),
  ("store writes the wrong word", LOW, "| .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 512)]", "| .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 504)]"),
  ("store stores the wrong register", LOW, "| .store e v => genIdx e ++ genE v 1 ++ [.sd 9 8 (Int.ofNat 512)]", "| .store e v => genIdx e ++ genE v 1 ++ [.sd 8 8 (Int.ofNat 512)]"),
@@ -120,7 +128,7 @@ def build():
     """A resident-memory watchdog, not RLIMIT_AS: an address-space cap stops Lean creating threads, and every build then
     aborts with code 134 before checking a proof. That made the first run of this harness report 19 of 19 killed."""
     with tempfile.TemporaryFile('w+') as log:
-        p = subprocess.Popen(['lake', 'build', 'LCore.Slice2.Bytes', 'LCore.Slice2.Caps', 'LCore.Slice2.Shl'], cwd=WORK, stdout=log, stderr=subprocess.STDOUT,
+        p = subprocess.Popen(['lake', 'build', 'LCore.Slice2.Bytes', 'LCore.Slice2.Caps', 'LCore.Slice2.Shl', 'LCore.Slice2.Sinks'], cwd=WORK, stdout=log, stderr=subprocess.STDOUT,
                              text=True, start_new_session=True)
         t0 = time.time()
         while p.poll() is None:

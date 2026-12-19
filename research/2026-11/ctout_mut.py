@@ -6,7 +6,8 @@ Usage, from l-core/: python3 ../research/2026-11/ctout_mut.py <scratch directory
 import subprocess, sys
 src = open('LCore/Slice2/CTOut.lean').read()
 M = [
- ("eraseC keeps the output", "  | .emitB _ => .skip\n  | .seq a b", "  | .emitB ns => .emitB ns\n  | .seq a b"),
+ ("eraseC keeps the output", "  | .emitB o ns => if o = \"out\" then .skip else .emitB o ns\n  | .seq a b", "  | .emitB o ns => .emitB o ns\n  | .seq a b"),
+ ("eraseC erases every sink (L-IO)", "  | .emitB o ns => if o = \"out\" then .skip else .emitB o ns\n  | .seq a b", "  | .emitB o ns => .skip\n  | .seq a b"),
  ("noOut reads the output", "decide (c ≠ .ext \"ret\" ∧ c ≠ .emit \"out\")", "decide (c ≠ .ext \"ret\")"),
  ("noOut reads the result", "decide (c ≠ .ext \"ret\" ∧ c ≠ .emit \"out\")", "decide (c ≠ .emit \"out\")"),
  ("ctOutCheck checks the program unerased", "def ctOutCheck (P : Nat → Bool) (p : Prog) : Bool := ctCheck P (eraseP p)", "def ctOutCheck (P : Nat → Bool) (p : Prog) : Bool := ctCheck P p"),

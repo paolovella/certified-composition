@@ -35,7 +35,7 @@ M = [
  ("a direct entry need not be void", "if F.inline || !F.isVoid || !(len", "if F.inline || !(len"),
  ("a cast to unsigned char keeps the whole word", "  | .cast .byte e, u => (rdE env loop e u).map fun q => (q.1, .bin .and q.2.1 (lit 255), q.2.2)",
   "  | .cast .byte e, u => rdE env loop e u"),
- ("a written array is not emitted", "body := seqAll (cs ++ (F.params.filter (·.1 == .wptr)).map (fun p => .emitB (words p.2 len))),", "body := seqAll cs,"),
+ ("a written array is not emitted", "body := seqAll (cs ++ (F.params.filter (·.1 == .wptr)).map (fun p => .emitB "out" (words p.2 len))),", "body := seqAll cs,"),
  ("+= reads as |=", "[.assign (str x) (.add (.var (str x)) q.2.1)] ++ cs", "[.assign (str x) (.bin .or (.var (str x)) q.2.1)] ++ cs"),
  ("+= lexes from + and = apart", "else if c == 43 && d == 61 then some .plusEq", ""),
  # W32-01 part 2: `<<`. Its witnesses are Shl.lean's front-end section, compiled with the mutant.

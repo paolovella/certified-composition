@@ -47,14 +47,14 @@ def chunkC (c : SCmd) (pc : Nat) (t : Slice.Slots.Slots) : List Micro :=
   | .storeB ws e v =>
     mE e pc ++ [(pc + 4 * sE e, []), (pc + 4 * sE e + 4, [])] ++ mE v (pc + 4 * sE e + 8) ++
       [(pc + 4 * sE e + 8 + 4 * sE v, [.addr (Int.ofNat (dataBase + 8 * ws.headD 0 + Slots.bidxS ws (evalS e t)))])]
-  | .emitB ws =>
+  | .emitB o ws =>
     [(pc, []), (pc + 4, []), (pc + 8, []), (pc + 12, []),
       (pc + 16, (List.range (8 * ws.length)).map fun i => .addr (Int.ofNat (dataBase + 8 * ws.headD 0 + i)))]
 
 /-- **What a frame emits**, at its last micro-step: the output's bytes for `emitB` (RC-02), and nothing for every other command. -/
 def evC (c : SCmd) (t : Slice.Slots.Slots) : List Ev :=
   match c with
-  | .emitB ws => [.emit "out" (Slots.outBytesS t ws)]
+  | .emitB o ws => [.emit o (Slots.outBytesS t ws)]
   | _ => []
 
 def chunk : TF → Slice.Slots.Slots → List Micro
@@ -107,7 +107,7 @@ theorem push_fok {C : List Byte} : ∀ (c : SCmd) (pc : Nat) (k : List TF), okC 
     exact push_fok a pc _ hc.1 (Slice.Lower.At.left hat) (push_fok b _ k hc.2 hr hk)
   | .skip, _, _, hc, hat, hk | .set _ _, _, _, hc, hat, hk | .ite _ _ _, _, _, hc, hat, hk
   | .loop _ _, _, _, hc, hat, hk | .load _ _, _, _, hc, hat, hk | .loadB _ _ _, _, _, hc, hat, hk
-  | .store _ _, _, _, hc, hat, hk | .storeB _ _ _, _, _, hc, hat, hk | .emitB _, _, _, hc, hat, hk =>
+  | .store _ _, _, _, hc, hat, hk | .storeB _ _ _, _, _, hc, hat, hk | .emitB _ _, _, _, hc, hat, hk =>
     ⟨(by intro a b h; cases h), hc, hat, hk⟩
 
 theorem push_chain : ∀ (c : SCmd) (pc : Nat) (k : List TF) (f : Nat), Chain (pc + 4 * sC c) k f →
@@ -119,7 +119,7 @@ theorem push_chain : ∀ (c : SCmd) (pc : Nat) (k : List TF) (f : Nat), Chain (p
     rw [this]; exact h
   | .skip, _, _, _, h | .set _ _, _, _, _, h | .ite _ _ _, _, _, _, h | .loop _ _, _, _, _, h
   | .load _ _, _, _, _, h | .loadB _ _ _, _, _, _, h | .store _ _, _, _, _, h | .storeB _ _ _, _, _, _, h
-  | .emitB _, _, _, _, h => ⟨rfl, h⟩
+  | .emitB _ _, _, _, _, h => ⟨rfl, h⟩
 
 /-- A jump, forward or back. -/
 theorem exec_jmp {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots} {i : Int} {q : Nat}
@@ -331,13 +331,13 @@ theorem chunk_exec {C : List Byte} {en : Env} {m : Mach} {t : Slice.Slots.Slots}
     have hhead : (List.range' b len).headD 0 = b := hB
     simp only [chunkC, nextT, evC, hhead]
     refine ⟨m', ExecE.ofExec e', hok', by rw [p']; exact hch', i'⟩
-  | emitB ws =>
+  | emitB o ws =>
     simp only [okC, Bool.and_eq_true, decide_eq_true_eq] at hoc
-    obtain ⟨⟨⟨hws, hl0⟩, hl⟩, hb⟩ := hoc
+    obtain ⟨⟨⟨⟨hws, hl0⟩, hl⟩, hb⟩, hk⟩ := hoc
     generalize hB : ws.headD 0 = b at hws hb ⊢
     generalize hL : ws.length = len at hws hl0 hl hb ⊢
     subst hws
-    obtain ⟨m', e', p', i'⟩ := exec_emitB (en := en) hl0 hl hb hinv hat
+    obtain ⟨m', e', p', i'⟩ := exec_emitB (en := en) hk hl0 hl hb hinv hat
     have hl' : (List.range' b len).length = len := List.length_range'
     have hhead : (List.range' b len).headD 0 = b := hB
     simp only [chunkC, nextT, evC, hhead, hl']
