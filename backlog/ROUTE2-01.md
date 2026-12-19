@@ -65,3 +65,10 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   - The number is `ci-budget.sh`'s own rule, `max(ceil(1.3 x s), s + 15)`, on the quietest full CI check measured, 337 s (receipt `rc03-ci2`). The user was shown the number and the reason.
   - What it costs: a real slowdown of up to about 100 s can pass unnoticed.
   - **Left:** a green CI run on an idle host, then the user's key for the merge.
+- 2026-12-19, **full CI on an idle host, with the cache off: green** (receipt `route2-ci-quiet2`, HEAD `fe6851f`, 965 s, 29 of 29 steps ok). Route 2 took 285 s, with all six kernels run.
+  - The run before it on the same commit (`route2-ci-quiet`, 992 s) was red on one step: `conf-typing builds`, 44 s of 15. Route 2 took 278 s. The step rebuilt
+    20 modules, because the checkout had just moved from `rc/oct-01`, which changes `l-core/LCore/Slice2/CFront.lean`, and `conf-typing` depends on `l-core`. Build after a
+    branch switch, before a timed run.
+  - **Correction of record.** This log said on 2026-12-19 that ~~a full check does not reliably fit 319 s~~, and the raise above was put to the user with 337 s as
+    the quietest full CI check. Both came from runs slower than these two, which fit 319 s. The same rule on 278 s gives **362 s**, not 439.
+  - **Open, for the user:** keep 439 s, or lower it to 362 s. It stays at 439 s, the user's decision, until they say otherwise. Then the user's key for the merge.

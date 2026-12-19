@@ -8,8 +8,8 @@ landed.
 
 - **Route 2 remembers what it accepted** (2026-12-19, ROUTE2-01; `tools/gate/export-check.sh`). An export that all six kernels accepted is not
   re-checked on the same machine while the export, the checkers, Lean's libraries and the settings are unchanged, and CI prints `cached` when that
-  happens. The base-branch gate and the heavy runner never use it. A full check costs what it did: 303 to 341 s measured, against a budget of 319 s,
-  raised to 439 s on the user's word the same day.
+  happens. The base-branch gate and the heavy runner never use it. A full check costs what it did: 278 and 285 s in full CI on an
+  idle host. The budget went from 319 to 439 s on the user's word the same day.
 
 - **libsodium's HChaCha20 on its literal RV64 bytes** (2026-12-17, RC-03; `l-core/LCore/Slice2/HChaChaBytes.lean`). `crypto_core_hchacha20`, read from its pinned
   text with `c == NULL`, is constant-time with its output on its 6636-byte image (`hchachaC_ct_bytes`) and runs at most 11595 instructions
