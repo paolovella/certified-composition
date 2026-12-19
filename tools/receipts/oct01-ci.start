@@ -1,0 +1,4 @@
+started: 2026-12-19T17:01:32+01:00
+head: 7b3a555
+command: bash tools/ci.sh
+log: tools/receipts/oct01-ci.log

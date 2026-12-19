@@ -5031,6 +5031,7 @@ LCore.Slice2.CFront.kVolatile	LCore.Slice2.CFront
 LCore.Slice2.CFront.kw	LCore.Slice2.CFront	
 LCore.Slice2.CFront.lex	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.lexF	LCore.Slice2.CFront	propext
+LCore.Slice2.CFront.lex_leading_zero	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.look	LCore.Slice2.CFront	
 LCore.Slice2.CFront.missing_define_refused	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.odd_length_refused	LCore.Slice2.CFront	propext
