@@ -4,7 +4,7 @@
 # log (§9) says why in a line "<id> moved from <earlier date>". A cut needs a line "<id> cut".
 # This file is Ring 0: it changes with the user's key.
 id	date	status	was	acceptance
-M0	2027-01-08	open	2026-11-13	Landed: PRs #23, #24, #25 and spike/usable merged; PLAN-2026-11 is the plan of record; every item filed; stale work closed or recorded
+M0	2027-01-08	done	2026-11-13	Landed: PRs #23, #24, #25 and spike/usable merged; PLAN-2026-11 is the plan of record; every item filed; stale work closed or recorded
 M1	2027-01-22	done	2026-11-27	HChaCha20 (CPP-01, RC-03): constant-time with a budget on its image, as RC-03 states
 D1	2027-01-08	done	2026-12-01	ROUTE2-01 decided by the user
 M2	2027-02-05	open	2026-12-18	Engine on (PH2): AUTONOMY is cells-only; each planted failure triggers what it should
