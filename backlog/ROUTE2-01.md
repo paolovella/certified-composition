@@ -7,7 +7,7 @@ deps: [RC-03]
 closes: ['S-USABLE §2: lean4lean re-checks each program at about 20 times Lean kernel cost (an estimate from one pair), so route 2 holds a handful of real functions']
 acceptance: the user's choice among USABLE-L §2's (a), (b), (c), with route 2's time measured before and after on M1
 kill: -
-status: in-progress
+status: done
 ---
 
 ## Plan
@@ -78,3 +78,6 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
   - **Left:** the user's key for the merge.
 - 2026-12-20, **combined with OCT-01 and GitHub's master, full CI green** (receipt `merge-ci`, HEAD `4e59d9b`, branch `merge/rc-03-route2-oct01`, 922 s, 29 of 29 steps ok). The cache was off,
   and route 2 took 272 s of 362. Not pushed and not merged: the merge into `master` waits for the user's key.
+- 2026-12-20, **the user's decision: "Yes, merge to master".** The user's key accepts this item's Ring 0 changes, `tools/ci-budget/Paolo.tsv`, `tools/ci.sh`,
+  `tools/gate/base-gate.sh`, `tools/gate/export-check.sh` and `tools/gate/route2-cache-witness.sh`, and the merge into `master` by #28 past the `gate` check, whose
+  `ring0` part fails on them by design. **ROUTE2-01 is done.** D1 in `tools/milestones.tsv` stays `open`: that file is Ring 0 and was not part of the decision.
