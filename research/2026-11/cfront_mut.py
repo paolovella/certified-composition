@@ -26,6 +26,7 @@ M = [
  ("the operands of - are swapped", "        | .sub => some (.bin .sub qa.2.1 qb.2.1)", "        | .sub => some (.bin .sub qb.2.1 qa.2.1)"),
  ("& binds looser than ^", "  | .sym .caret => if lvl == 1 then some .xor else none\n  | .sym .amp => if lvl == 2", "  | .sym .caret => if lvl == 2 then some .xor else none\n  | .sym .amp => if lvl == 1"),
  ("a U suffix is not read", "  | 85 :: t => t\n", ""),
+ ("a leading zero is read as decimal", "if (c == 48 && (spanW isDigit (c :: r)).1.length != 1) || startsIdc", "if startsIdc"),
  # RC-02 step 5: the direct entry, its writes and its outputs. Their witnesses are in Add.lean, which is compiled with the mutant.
  ("a const parameter may be written", "  | (.ptr, x) :: ps => if okLocalD x then (bindD len defs ps).map ((x, .arr x len) :: ·) else none",
   "  | (.ptr, x) :: ps => if okLocalD x then (bindD len defs ps).map ((x, .warr x len) :: ·) else none"),

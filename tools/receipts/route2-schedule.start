@@ -1,0 +1,4 @@
+started: 2026-12-19T00:52:58+01:00
+head: 59447ee
+command: bash bench/route2/measure.sh bench/route2/schedule.tsv lane staggered together
+log: tools/receipts/route2-schedule.log

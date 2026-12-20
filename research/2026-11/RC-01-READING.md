@@ -119,6 +119,12 @@ result is the same on glibc and musl. **The leakage is not**: on a 32-bit `d` th
 | Array reads `a[i]` with `i` the loop index | byte loads at a public index |
 | `return e;` of type `int` | the result word, and its low 32 bits as the int |
 
+An integer literal is decimal digits, with an optional `U`. **A literal with a leading zero is refused**, since C reads it as octal; `0`
+alone is read (`lex_leading_zero`).
+
+*Correction of record (2026-12-19, OCT-01).* From 2026-11-08 until this date, this section did not say how a leading zero was read, and the code read
+it as decimal: `010` as 10, where C reads 8. No text the front end had read contains such a literal, so no stated program was affected.
+
 **Refused**, so that the front end says no and does not guess: pointer arithmetic other than indexing; writes through a parameter; a
 loop not of the counted form; `int` values the interval check cannot bound; signed `>>`; division; calls other than the above; `goto`;
 anything the preprocessor would have to decide.

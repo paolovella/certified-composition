@@ -176,8 +176,17 @@ step "boundary warden: parser and drift report (witness)" \
 
 # Route 2: the export replayed through all six bundled kernels, each run directly
 # (tools/gate/export-check.sh says why not `lake check --paranoid`).
-step "export accepted by all six kernels (route 2)" \
-     bash -c 'bash tools/gate/export-check.sh | tail -1 | grep -q "^export-check: all kernels accept$"'
+# The full check is skipped for an export this machine has already accepted (ROUTE2-01), and the
+# step prints which it was. Merge evidence is never cached: the gate and the heavy runner say off.
+[ "$HEAVY" = 1 ] && export ROUTE2_CACHE=off
+route2() {
+  local last; last=$(bash tools/gate/export-check.sh | tail -1)
+  echo "    $last"
+  grep -qE '^export-check: all kernels accept( \(cached: full check [^ ]+, key [0-9a-f]{12}\))?$' <<< "$last"
+}
+step "export accepted by all six kernels (route 2)" route2
+step "route 2 cache: hits only what was accepted (witness)" \
+     bash -c 'bash tools/gate/route2-cache-witness.sh | tail -1 | grep -qx "route 2 cache witnesses: 12 passed, 0 failed"'
 # ...and both refuse a planted axiom: without this, the two steps above would also pass for gates
 # that accept everything.
 step "both kernel gates refuse a planted axiom (witness)" \

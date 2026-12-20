@@ -4,7 +4,8 @@
   The reading is `RC-01-READING` §3 and §5, as code. It is a **trust assumption**, believed only by testing against clang (step 6), and it says
   no rather than guessing: every stage returns `none` on anything outside the subset.
 
-  1. `lex`: characters to tokens. Hex and suffixes other than `U` are refused.
+  1. `lex`: characters to tokens. Hex and suffixes other than `U` are refused, and so is a decimal literal with a leading zero, which C
+     reads as octal (OCT-01).
   2. `pFuns`: a recursive-descent parser, into a small syntax tree: functions, declarations, the counted `for`, `|=`, `return`, and the
      operators `| ^ & >> << + -` with C's precedence, array reads, casts, and calls with plain arguments.
   3. `readC`: the entry function must be `return g(args);` for a `static inline` `g` in the same text, which is read by substitution. Then:
@@ -92,7 +93,7 @@ def lexF : Nat → List Nat → Option (List Tok)
     else if isAlpha c then
       (lexF f (spanW isIdc (c :: r)).2).map (Tok.id (spanW isIdc (c :: r)).1 :: ·)
     else if isDigit c then
-      if startsIdc (dropU (spanW isDigit (c :: r)).2) then none
+      if (c == 48 && (spanW isDigit (c :: r)).1.length != 1) || startsIdc (dropU (spanW isDigit (c :: r)).2) then none
       else (lexF f (dropU (spanW isDigit (c :: r)).2)).map (Tok.num (digits (spanW isDigit (c :: r)).1 0) :: ·)
     else match r with
       | d :: e :: r'' =>
@@ -106,6 +107,12 @@ def lexF : Nat → List Nat → Option (List Tok)
       | [] => (sym1 c).bind fun p => (lexF f r).map (Tok.sym p :: ·)
 
 def lex (cs : List Nat) : Option (List Tok) := lexF (cs.length + 1) cs
+
+/-- **No octal** (OCT-01). `010` and `00` are refused, since C reads a leading zero as octal. `0`, `0U`, `10` and `100` are read. -/
+theorem lex_leading_zero :
+    lex [48, 49, 48] = none ∧ lex [48, 48] = none ∧
+    lex [48] = some [.num 0] ∧ lex [48, 85] = some [.num 0] ∧ lex [49, 48] = some [.num 10] ∧ lex [49, 48, 48] = some [.num 100] := by
+  decide +kernel
 
 /-! ## Keywords, as codes -/
 

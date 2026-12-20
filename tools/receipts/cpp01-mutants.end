@@ -1,0 +1,4 @@
+ended: 2026-11-14T23:55:43+01:00
+exit: killed
+seconds: unknown
+note: written by hand. This .end replaces one left by an earlier attempt (started 23:50:37, exit 2 after 7 s, its .start overwritten by the second). The second attempt (23:51:09) built its baseline and killed its first 10 of 98 mutants; then the WSL VM stopped at 23:55:43. Incident I-0005. Re-run as cpp01-mutants2.

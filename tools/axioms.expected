@@ -4575,6 +4575,250 @@ LCore.Slice2.Bytes.verify16_not_rel	LCore.Slice2.Bytes	propext
 LCore.Slice2.Bytes.verify16_ok	LCore.Slice2.Bytes	propext
 LCore.Slice2.Bytes.verify16_on_machine	LCore.Slice2.Bytes	propext
 LCore.Slice2.Bytes.words4	LCore.Slice2.Bytes	
+LCore.Slice2.C32.Bd.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.idx.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.k.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.k.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.null.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.u32.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.u32.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.win.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Bd.win.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.C	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.below	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.bin.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.bin.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.brecOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.brecOn.eq	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.brecOn.go	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.cast.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.cast.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.idx.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.idx.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.num.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.num.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.var.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CE.var.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.body	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.kind	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.mk.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.name	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.params	LCore.Slice2.C32	
+LCore.Slice2.C32.CFun.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.asg.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.asg.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.below	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.below_1	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.brecOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.brecOn.eq	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.brecOn.go	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.brecOn_1	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.brecOn_1.eq	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.brecOn_1.go	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.call.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.call.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.decl.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.decl.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.declI.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.declI.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.doOnce.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.doOnce.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.forN.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.forN.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ifNull.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ifNull.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ret.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.ret.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.store.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.CS.store.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.fs	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.inLoop	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.mk.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.pfx	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Ctx.top	LCore.Slice2.C32	
+LCore.Slice2.C32.Env	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.entry.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.helper32.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.helperVoid.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.ofNat	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.ofNat_ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Kind.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.M32	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.mk.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.name	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.ty	LCore.Slice2.C32	
+LCore.Slice2.C32.Param.win	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.accepted.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.macros.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.ofNat	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.ofNat_ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.parser.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.reader.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Stage.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.T	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.bytes.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.bytes.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.int.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.u32.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.Ty.u8.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.V.casesOn	LCore.Slice2.C32	
+LCore.Slice2.C32.V.ctorElim	LCore.Slice2.C32	
+LCore.Slice2.C32.V.ctorElimType	LCore.Slice2.C32	
+LCore.Slice2.C32.V.ctorIdx	LCore.Slice2.C32	
+LCore.Slice2.C32.V.k.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.V.k.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.V.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.V.noConfusionType	LCore.Slice2.C32	
+LCore.Slice2.C32.V.recOn	LCore.Slice2.C32	
+LCore.Slice2.C32.V.u32.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.V.u32.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.V.u8.elim	LCore.Slice2.C32	
+LCore.Slice2.C32.V.u8.noConfusion	LCore.Slice2.C32	
+LCore.Slice2.C32.binV	LCore.Slice2.C32	propext
+LCore.Slice2.C32.bindArgs	LCore.Slice2.C32	propext
+LCore.Slice2.C32.bindEntry	LCore.Slice2.C32	propext
+LCore.Slice2.C32.castV	LCore.Slice2.C32	propext
+LCore.Slice2.C32.closing	LCore.Slice2.C32	propext
+LCore.Slice2.C32.declAll	LCore.Slice2.C32	propext
+LCore.Slice2.C32.findFun	LCore.Slice2.C32	
+LCore.Slice2.C32.fuelOf	LCore.Slice2.C32	
+LCore.Slice2.C32.inWords	LCore.Slice2.C32	propext
+LCore.Slice2.C32.instDecidableEqKind	LCore.Slice2.C32	
+LCore.Slice2.C32.instDecidableEqStage	LCore.Slice2.C32	
+LCore.Slice2.C32.instDecidableEqTy	LCore.Slice2.C32	
+LCore.Slice2.C32.instDecidableEqTy.decEq	LCore.Slice2.C32	
+LCore.Slice2.C32.kDo	LCore.Slice2.C32	
+LCore.Slice2.C32.kElse	LCore.Slice2.C32	
+LCore.Slice2.C32.kIf	LCore.Slice2.C32	
+LCore.Slice2.C32.kNULL	LCore.Slice2.C32	
+LCore.Slice2.C32.kU32	LCore.Slice2.C32	
+LCore.Slice2.C32.kU8	LCore.Slice2.C32	
+LCore.Slice2.C32.kWhile	LCore.Slice2.C32	
+LCore.Slice2.C32.look	LCore.Slice2.C32	
+LCore.Slice2.C32.opAt	LCore.Slice2.C32	propext
+LCore.Slice2.C32.outCmds	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pArgs	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pBase	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pE	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pFun	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pFuns	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pL	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pNames	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pP	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pParam	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pParams	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pQual	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pRest	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pS	LCore.Slice2.C32	propext
+LCore.Slice2.C32.pSs	LCore.Slice2.C32	propext
+LCore.Slice2.C32.parse	LCore.Slice2.C32	propext
+LCore.Slice2.C32.parseT	LCore.Slice2.C32	propext
+LCore.Slice2.C32.rdE	LCore.Slice2.C32	propext
+LCore.Slice2.C32.rdS	LCore.Slice2.C32	propext
+LCore.Slice2.C32.rdSs	LCore.Slice2.C32	propext
+LCore.Slice2.C32.read	LCore.Slice2.C32	propext
+LCore.Slice2.C32.readT	LCore.Slice2.C32	propext
+LCore.Slice2.C32.read_eq	LCore.Slice2.C32	propext
+LCore.Slice2.C32.reserved	LCore.Slice2.C32	
+LCore.Slice2.C32.stage	LCore.Slice2.C32	propext
+LCore.Slice2.C32.stage_accepted	LCore.Slice2.C32	propext
+LCore.Slice2.C32.stage_macros	LCore.Slice2.C32	propext
+LCore.Slice2.C32.stage_parser	LCore.Slice2.C32	propext
+LCore.Slice2.C32.stage_reader	LCore.Slice2.C32	propext
+LCore.Slice2.C32.toU32	LCore.Slice2.C32	
+LCore.Slice2.C32.window	LCore.Slice2.C32	propext
+LCore.Slice2.C32.words	LCore.Slice2.C32	
+LCore.Slice2.C32Wit.arguments_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.budget_refuses	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.calls_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.cap_refuses	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.definitions_checked	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.directives_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.get	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.grouping	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.helper_loops	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.kMini	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.lexer_refuses	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.literal_bound	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.locals_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.loop_bound	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.loops_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.lp	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.miniNull	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.miniP	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.mini_reads	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.null_window_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.parser_refuses	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.parser_words	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.plus	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.reader_bounds	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.reader_kinds	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.recursion_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.rest	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.rp	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.sN	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.sP	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.shifts_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.stNull	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.stP	LCore.Slice2.C32Wit	
+LCore.Slice2.C32Wit.statements_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.use_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.values_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.windows_refused	LCore.Slice2.C32Wit	propext
+LCore.Slice2.C32Wit.x	LCore.Slice2.C32Wit	
 LCore.Slice2.CFront.Bd.arr.elim	LCore.Slice2.CFront	
 LCore.Slice2.CFront.Bd.arr.noConfusion	LCore.Slice2.CFront	
 LCore.Slice2.CFront.Bd.casesOn	LCore.Slice2.CFront	
@@ -4787,6 +5031,7 @@ LCore.Slice2.CFront.kVolatile	LCore.Slice2.CFront
 LCore.Slice2.CFront.kw	LCore.Slice2.CFront	
 LCore.Slice2.CFront.lex	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.lexF	LCore.Slice2.CFront	propext
+LCore.Slice2.CFront.lex_leading_zero	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.look	LCore.Slice2.CFront	
 LCore.Slice2.CFront.missing_define_refused	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.odd_length_refused	LCore.Slice2.CFront	propext
@@ -4836,6 +5081,95 @@ LCore.Slice2.CFront.verify32_ct_checks	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.wordLocal	LCore.Slice2.CFront	propext
 LCore.Slice2.CFront.words	LCore.Slice2.CFront	
 LCore.Slice2.CFront.wrong_length_refused	LCore.Slice2.CFront	propext
+LCore.Slice2.CPre.BUDGET	LCore.Slice2.CPre	
+LCore.Slice2.CPre.CAP	LCore.Slice2.CPre	
+LCore.Slice2.CPre.FUEL	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.body	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.casesOn	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.ctorIdx	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.mk.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.name	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.noConfusionType	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.params	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Mac.recOn	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.amp.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.bar.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.caret.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.casesOn	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.comma.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.ctorElim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.ctorElimType	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.ctorIdx	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.eq.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.eqEq.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.hash.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.inc.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.lb.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.lc.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.lp.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.lt.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.minus.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.noConfusionType	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.ofNat	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.ofNat_ctorIdx	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.orEq.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.plus.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.plusEq.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.rb.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.rc.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.recOn	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.rp.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.semi.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.shl.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.shr.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.shrEq.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.P.star.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.casesOn	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.ctorElim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.ctorElimType	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.ctorIdx	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.id.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.id.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.noConfusionType	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.num.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.num.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.recOn	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.sym.elim	LCore.Slice2.CPre	
+LCore.Slice2.CPre.Tok.sym.noConfusion	LCore.Slice2.CPre	
+LCore.Slice2.CPre.clean	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.distinct	LCore.Slice2.CPre	
+LCore.Slice2.CPre.dropSp	LCore.Slice2.CPre	
+LCore.Slice2.CPre.expand	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.expandAll	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.findMac	LCore.Slice2.CPre	
+LCore.Slice2.CPre.hasHash	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.hexVal	LCore.Slice2.CPre	
+LCore.Slice2.CPre.instDecidableEqP	LCore.Slice2.CPre	
+LCore.Slice2.CPre.instDecidableEqTok	LCore.Slice2.CPre	
+LCore.Slice2.CPre.instDecidableEqTok.decEq	LCore.Slice2.CPre	
+LCore.Slice2.CPre.isDirective	LCore.Slice2.CPre	
+LCore.Slice2.CPre.isHex	LCore.Slice2.CPre	
+LCore.Slice2.CPre.join	LCore.Slice2.CPre	
+LCore.Slice2.CPre.kDefine	LCore.Slice2.CPre	
+LCore.Slice2.CPre.lex	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.lexF	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.lexNum	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.linesF	LCore.Slice2.CPre	
+LCore.Slice2.CPre.lookArg	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.pDefine	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.pDefine.startsAlpha	LCore.Slice2.CPre	
+LCore.Slice2.CPre.pNames	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.pre	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.preN	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.run	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.segment	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.splitArgs	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.subst	LCore.Slice2.CPre	propext
+LCore.Slice2.CPre.sym1	LCore.Slice2.CPre	
+LCore.Slice2.CPre.sym2	LCore.Slice2.CPre	
 LCore.Slice2.CSrc.PINS	LCore.Slice2.CSrc	
 LCore.Slice2.CSrc.addC	LCore.Slice2.CSrc	
 LCore.Slice2.CSrc.addIntC	LCore.Slice2.CSrc	
@@ -4866,6 +5200,133 @@ LCore.Slice2.CSrc.uncountedC	LCore.Slice2.CSrc
 LCore.Slice2.CSrc.updateOtherC	LCore.Slice2.CSrc	
 LCore.Slice2.CSrc.verify16C	LCore.Slice2.CSrc	
 LCore.Slice2.CSrc.verify32C	LCore.Slice2.CSrc	
+LCore.Slice2.CSrcH.PINS	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.args1C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.args2C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.argsEmptyC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.argsOpenC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.argsParenC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.bud256C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.bud257C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.bud5C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.bud6C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capArg4C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capArg5C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capBodyC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capBodyEqC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capBodyOkC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capChain3C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capChain4C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capOut4C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.capOut5C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dDupParamC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dDupUnusedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dEmptyUnusedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dHashBodyC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dHashTextC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dHashUnusedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dIfdefC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dIncludeC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dNoBlankC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dNoParamsC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dObjectC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dPasteC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dRedefinedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dSpaceParenC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dSpacedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dUndefC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.dUnusedOkC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.hchachaC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.hchachaOffsetC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lBackslashC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lCommentC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lHexEmptyC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lHexIdC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lJoinC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lNumIdC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lNumsC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lOctalC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lPlusC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.lSlashC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.mMutualC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.mMutualOkC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.mNestOkC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.mSelfC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.mSelfOkC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniAddConstC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniArgCountC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniBigC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniByteNoCastC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniCallInExpr2C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniCallInExprC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniCallInGetC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniCallInHelperC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniCastConstC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniConstArrayC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniConstParamC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniDeclInBlockC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniDeclTwiceC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniDupParamC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniElsxC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniExternC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniExtraArgC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniGetWritableC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniHelperLoopC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniHelperLoopInLoopC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIfLocalC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIfNilC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIfZeroC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIndexC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIndexWrittenC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIntBigC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniIntMaxC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLocalConstC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLongC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopAssignedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopBigC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopFrom1C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopIndexC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopLeC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopLocalC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopMaxC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopTwoNamesC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniLoopUpdateC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniMaxC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniNestedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniNoReturnC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniNop8C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniNop9C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniNullWindowC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniOffsetC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniOpsC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniOpsParenC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniPastEndC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniPutInLoopC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniReservedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniReturn1C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniRot0C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniRot31C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniRot32C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniRotVarC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniShrSubC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniStorePastC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniStoreU32C	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniSubChainC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniSubNegC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniSubZeroC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniTwoFunsC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniTwoReadsC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniUnassignedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniUncastC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniUnknownC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniValueDroppedC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniVoidValueC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniWhaleC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.miniWhileOneC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.useBareC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.useBeforeC	LCore.Slice2.CSrcH	
+LCore.Slice2.CSrcH.useOrderC	LCore.Slice2.CSrcH	
 LCore.Slice2.CT.chain	LCore.Slice2.CT	
 LCore.Slice2.CT.chainOk	LCore.Slice2.CT	
 LCore.Slice2.CT.chainOk_checks	LCore.Slice2.CT	propext
@@ -4983,6 +5444,73 @@ LCore.Slice2.For.forN	LCore.Slice2.For
 LCore.Slice2.For.src	LCore.Slice2.For	propext
 LCore.Slice2.For.why_the_cap	LCore.Slice2.For	propext
 LCore.Slice2.Frame	LCore.Slice2.Source	
+LCore.Slice2.HChaCha.LW	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.RX	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.SW	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.addTo	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.cW	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.checks	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.hchacha	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.hchachaC_ct	LCore.Slice2.HChaCha	Quot.sound,propext
+LCore.Slice2.HChaCha.hchachaWithC	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.hchacha_ct	LCore.Slice2.HChaCha	Quot.sound,propext
+LCore.Slice2.HChaCha.inW	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.kC	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.kHChaCha	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.kIn	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.kK	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.kOut	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.kW	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.load	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.loads	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.no_statement_refused	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.odd_length_refused	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.offset_refused	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.outW	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.qr	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.read_c	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.read_null	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.read_of	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.reads	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.rotl	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.rounds	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.secIK	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.short_key_refused	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.stC	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.stNoC	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.stNull	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.stOddIn	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.stShortK	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.stSwapped	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.store	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.stores	LCore.Slice2.HChaCha	
+LCore.Slice2.HChaCha.swapped_refused	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.vec1	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaCha.vector1	LCore.Slice2.HChaCha	propext
+LCore.Slice2.HChaChaBytes.counter_fresh	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchachaC_ct_bytes	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchachaImage	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.hchachaNats	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.hchacha_bound	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_bound_bytes	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_budget_const	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_compiles	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_counted	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_counters	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_ct_bytes	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_is_literal	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.hchacha_pipeline	LCore.Slice2.HChaChaBytes	Classical.choice,Quot.sound,propext
+LCore.Slice2.HChaChaBytes.hchacha_xf	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.keyed	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.lastLk	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.last_of_view	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.leaky	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leakyImage	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leaky_bytes_leak	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.leaky_not_ct	LCore.Slice2.HChaChaBytes	Quot.sound,propext
+LCore.Slice2.HChaChaBytes.leaky_refused	LCore.Slice2.HChaChaBytes	propext
+LCore.Slice2.HChaChaBytes.loads_split	LCore.Slice2.HChaChaBytes	
+LCore.Slice2.HChaChaBytes.peek	LCore.Slice2.HChaChaBytes	propext
 LCore.Slice2.Image.go	LCore.Slice2.Image	propext
 LCore.Slice2.Image.mCode	LCore.Slice2.Image	propext
 LCore.Slice2.Image.mCode_pc_addr	LCore.Slice2.Image	propext

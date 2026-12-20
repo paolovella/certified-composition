@@ -6,6 +6,19 @@ landed.
 
 ## Repository verification
 
+- **Route 2 remembers what it accepted** (2026-12-19, ROUTE2-01; `tools/gate/export-check.sh`). An export that all six kernels accepted is not
+  re-checked on the same machine while the export, the checkers, Lean's libraries and the settings are unchanged, and CI prints `cached` when that
+  happens. The base-branch gate and the heavy runner never use it. A full check costs what it did: 278 and 285 s in full CI on an
+  idle host. The budget went from 319 to 439 s, then to 362 s, on the user's word.
+
+- **The first C front end no longer reads octal as decimal** (2026-12-19, OCT-01; `l-core/LCore/Slice2/CFront.lean`). It read `010` as 10, where C reads 8;
+  it now refuses a literal with a leading zero (`lex_leading_zero`), as the second front end does. No text it had read contains one.
+
+- **libsodium's HChaCha20 on its literal RV64 bytes** (2026-12-17, RC-03; `l-core/LCore/Slice2/HChaChaBytes.lean`). `crypto_core_hchacha20`, read from its pinned
+  text with `c == NULL`, is constant-time with its output on its 6636-byte image (`hchachaC_ct_bytes`) and runs at most 11595 instructions
+  (`hchacha_bound_bytes`), by transfer alone. `leaky_not_ct`: a variant with the same output and one key-dependent address does not have the certificate. See
+  `research/2026-12/RC-03-ACCOUNT.md`.
+
 - **A budget over loops on literal RV64 bytes** (2026-11-06, BOUND-01; `l-core/LCore/Slice2/{For,Budget,BoundBytes}.lean`). Counted loops `forN`
   and `forMax`; the checker's budget, by a potential over frames (`run_pot`, `slice_boundR`); and through VS-2's passes by `boundR_transfer`:
   `countUp_bytes_budget`, at most `32n + 21` instructions on every input and environment, where QEMU measures `19n + 9`, and

@@ -1,0 +1,4 @@
+started: 2026-12-20T00:27:01+01:00
+head: 4e59d9b
+command: bash tools/ci.sh
+log: tools/receipts/merge-ci.log

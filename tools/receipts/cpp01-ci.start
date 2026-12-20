@@ -1,0 +1,4 @@
+started: 2026-11-18T13:06:03+01:00
+head: 5af53e4
+command: bash tools/ci.sh
+log: tools/receipts/cpp01-ci.log

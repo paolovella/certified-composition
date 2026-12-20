@@ -1,0 +1,4 @@
+started: 2026-12-19T23:03:04+01:00
+head: fe6851f
+command: bash tools/ci.sh
+log: tools/receipts/route2-ci-quiet.log

@@ -7,7 +7,7 @@ deps: [W32-01, S-USABLE]
 closes: ['the user, 2026-11-10: the project has a direction and a route, but no end point and no dates']
 acceptance: PLAN-2026-11.md is on master and CLAUDE.md names it as the plan of record; every id in its milestone table is a backlog item with an acceptance and a kill rule; STATE.md prints the next milestone and the days left; check-claims fails on a milestone more than 7 days past its date that is neither done nor moved, with an accepted and a refused witness in guard-selftest
 kill: -
-status: in-progress
+status: done
 ---
 
 ## Plan
@@ -72,3 +72,6 @@ The user approved the plan the same day. This item lands it in two parts, since 
   - Checked: `bash tools/ci.sh` green on 28 steps (receipt `g0plan11-ci`, 858 s). Inside CI the self-test took 42 s, 7 s under its budget and 7 s more than in the run before (`plan11-ci`, 35 s). About 3 s of that is the 14 cases; the rest is the load of a full run. The next cases added to it will need the budget looked at, which is the user's decision.
   - `CLAUDE.md`: the pointer. `README.md` names both plans too.
   - `PLAN-2026-11.md`: §3 and §8 say what the rule does, with a correction of record in §9 for the two sentences that said nothing checked the dates, and the status note at its head is corrected the same way.
+- 2026-12-20, **done.** Part 2 merged by #27 on 2026-12-17, with the user's key. Against the acceptance: the plan is on `master` (#26) and `CLAUDE.md` names it; every id in §3's
+  table is an item with an acceptance and a kill field, which is `-` on some, the five new ones listed above among them; `STATE.md` prints the next milestone and the days left; and
+  `guard-selftest` has accepted and refused cases for a late milestone.

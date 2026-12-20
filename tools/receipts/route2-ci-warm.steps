@@ -1,0 +1,30 @@
+seconds	status	step
+412	FAILED (over budget: 412 s > 217 s)	rule mutants: every one killed, table current
+161	ok	lake check from the root workspace (route 1)
+156	FAILED (over budget: 156 s > 138 s)	both kernel gates refuse a planted axiom (witness)
+80	FAILED (over budget: 80 s > 53 s)	walk-check (numeric claims in the notes)
+77	FAILED (over budget: 77 s > 49 s)	guard-selftest (the guards actually fire)
+49	ok	ring0.lock catches what the comparator cannot (witness)
+48	FAILED (over budget: 48 s > 28 s)	base gate: ring0 and manifest rules accept and refuse (witness)
+34	FAILED (over budget: 34 s > 31 s)	witness registry finds what is missing (witness)
+20	ok	export accepted by all six kernels (route 2)
+17	ok	rule mutants: the runner finds a survivor (witness)
+9	ok	axiom manifest is current
+8	ok	frozen statements: lake comparator accepts the solution
+8	ok	frozen statements: the comparator refuses a weakened solution (witness)
+7	ok	witness registry: every checker accepts and refuses
+5	ok	transport-kernel builds (mathlib)
+4	ok	ring0.lock is current
+3	ok	check-claims (drift guards)
+1	ok	boundary warden: parser and drift report (witness)
+1	ok	certcheck gives every documented example its verdict
+1	ok	route 2 cache: hits only what was accepted (witness)
+1	ok	transport-calculus builds
+0	ok	certcompose builds and consumes the emission
+0	ok	checkers.baseline names a commit and the checkers ring0.lock lists
+0	ok	conf-typing builds
+0	ok	cross-check witnesses (independent Rust port)
+0	ok	l-core builds (L's trusted core and its witnesses)
+0	ok	no sorry in our sources
+0	ok	time budgets accept and refuse (witness)
+0	ok	verus lcheck verifies and runs

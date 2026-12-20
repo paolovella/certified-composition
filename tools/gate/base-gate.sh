@@ -194,7 +194,8 @@ mutants() {
 
 ci() {
   local mode=--fast; [ "$HEAVY" = 1 ] && mode=--require-heavy
-  ( cd "$work" && bash tools/ci.sh "$mode" ) > "$tmp/ci.log" 2>&1
+  # No route 2 cache (ROUTE2-01): the PR's code runs as this user and could have written an entry.
+  ( cd "$work" && ROUTE2_CACHE=off bash tools/ci.sh "$mode" ) > "$tmp/ci.log" 2>&1
   local rc=$?
   grep -E "^=== |^    (FAILED|ABSENT|DEFERRED)|^CI: " "$tmp/ci.log" | sed 's/^/  /'
   if [ "$rc" = 0 ]; then echo "gate: ci passed"; else echo "gate: ci FAILED"; return 1; fi
