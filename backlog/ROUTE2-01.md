@@ -81,3 +81,4 @@ For the user's key. [`USABLE-L`](../research/2026-11/USABLE-L.md) §2 recommends
 - 2026-12-20, **the user's decision: "Yes, merge to master".** The user's key accepts this item's Ring 0 changes, `tools/ci-budget/Paolo.tsv`, `tools/ci.sh`,
   `tools/gate/base-gate.sh`, `tools/gate/export-check.sh` and `tools/gate/route2-cache-witness.sh`, and the merge into `master` by #28 past the `gate` check, whose
   `ring0` part fails on them by design. **ROUTE2-01 is done.** D1 in `tools/milestones.tsv` stays `open`: that file is Ring 0 and was not part of the decision.
+- 2026-12-20, **D1 marked `done`** in `tools/milestones.tsv`, on the user's word, in the same PR. That file joins the Ring 0 files above.
